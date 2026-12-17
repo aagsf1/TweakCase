@@ -48,4 +48,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${VERSAO}-build${{ github.run_number }}" dist/*.exe --title "AlterCase ${VERSAO} (build ${{ github.run_number }})" --notes "Instalador Windows (x64). SHA-256: ${SHA256}"
+        run: |
+          gh release create "v${VERSAO}-build${{ github.run_number }}" dist/*.exe \
+            --title "AlterCase ${VERSAO} (build ${{ github.run_number }})" \
+            --notes "Instalador Windows (x64). SHA-256: ${SHA256}"
