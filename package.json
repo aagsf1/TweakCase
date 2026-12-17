@@ -14,7 +14,7 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "br.exemplo.changecase",
+    "appId": "io.github.aagsf1.changecase",
     "productName": "ChangeCase",
     "files": [
       "main.js",
