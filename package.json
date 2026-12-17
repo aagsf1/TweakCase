@@ -1,6 +1,6 @@
 {
   "name": "altercase",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global.",
   "main": "main.js",
   "license": "MIT",
@@ -24,6 +24,7 @@
       "main.js",
       "preload.js",
       "palette.html",
+      "toast.html",
       "src/**",
       "assets/**"
     ],
