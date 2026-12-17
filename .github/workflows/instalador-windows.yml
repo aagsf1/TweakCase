@@ -1,0 +1,26 @@
+name: Instalador Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - name: Publicar instalador numa Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1.0-build${{ github.run_number }}" dist/*.exe --title "ChangeCase build ${{ github.run_number }}" --notes "Instalador Windows (x64)."

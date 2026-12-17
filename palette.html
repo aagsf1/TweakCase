@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ChangeCase</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#111827; --mut:#6b7280; --sel:#2563eb; --bd:#e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1f2937; --fg:#f3f4f6; --mut:#9ca3af; --bd:#374151; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px system-ui, sans-serif; background:var(--bg); color:var(--fg); border:1px solid var(--bd); height:100vh; display:flex; flex-direction:column; }
+  header { padding:10px 14px; border-bottom:1px solid var(--bd); }
+  header small { display:block; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  ul { list-style:none; margin:0; padding:6px; flex:1; overflow:auto; }
+  li { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:6px; cursor:pointer; }
+  li.on { background:var(--sel); color:#fff; }
+  kbd { min-width:22px; text-align:center; padding:1px 5px; border:1px solid var(--bd); border-radius:4px; font:12px ui-monospace, monospace; }
+  li.on kbd { border-color:rgba(255,255,255,.6); }
+  footer { padding:6px 14px; color:var(--mut); font-size:12px; border-top:1px solid var(--bd); }
+</style>
+</head>
+<body>
+<header><strong>Converter caixa</strong><small id="sel"></small></header>
+<ul id="lista" role="listbox"></ul>
+<footer>Tecla do modo, ↑↓ + Enter, Esc cancela</footer>
+<script>
+  let modos = [], i = 0;
+  const ul = document.getElementById('lista');
+  function desenhar() {
+    ul.innerHTML = '';
+    modos.forEach((m, n) => {
+      const li = document.createElement('li');
+      li.className = n === i ? 'on' : '';
+      li.setAttribute('role', 'option');
+      const k = document.createElement('kbd'); k.textContent = m.key;
+      const t = document.createElement('span'); t.textContent = m.label;
+      li.append(k, t);
+      li.onclick = () => api.escolher(m.id);
+      ul.append(li);
+    });
+  }
+  api.modos().then((m) => { modos = m; desenhar(); });
+  api.aoSelecionar((t) => { document.getElementById('sel').textContent = t; i = 0; desenhar(); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') return api.fechar();
+    if (e.key === 'ArrowDown') { i = (i + 1) % modos.length; desenhar(); return e.preventDefault(); }
+    if (e.key === 'ArrowUp') { i = (i - 1 + modos.length) % modos.length; desenhar(); return e.preventDefault(); }
+    if (e.key === 'Enter') return api.escolher(modos[i].id);
+    const m = modos.find((x) => x.key === e.key.toUpperCase());
+    if (m) api.escolher(m.id);
+  });
+</script>
+</body>
+</html>

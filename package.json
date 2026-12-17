@@ -1,0 +1,46 @@
+{
+  "name": "changecase",
+  "version": "0.1.0",
+  "description": "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "br.exemplo.changecase",
+    "productName": "ChangeCase",
+    "files": [
+      "main.js",
+      "preload.js",
+      "palette.html",
+      "src/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
