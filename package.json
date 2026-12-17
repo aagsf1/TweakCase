@@ -4,6 +4,10 @@
   "description": "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global.",
   "main": "main.js",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aagsf1/altercase.git"
+  },
   "scripts": {
     "start": "electron .",
     "test": "node --test",
