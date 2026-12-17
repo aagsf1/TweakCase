@@ -73,6 +73,9 @@ marcá-lo mesmo assim; nesse caso, veja o SHA-256 publicado em cada release e co
 - Se outro programa já usa o atalho (o AnyCase, por exemplo), o app avisa e ignora aquele registro.
 - Só existe versão para Windows.
 
+## Privacidade e licença
+O AlterCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE).
+
 ## Desenvolvimento
 ```bash
 cargo test                     # lógica de conversão, HTML e configuração (roda em qualquer sistema)
