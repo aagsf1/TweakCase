@@ -8,30 +8,16 @@ const { convert, MODES } = require('./src/convert');
 const { convertHtml } = require('./src/html');
 const { criarEnviador } = require('./src/keys');
 
-// ---- Configuração (sobrescrevível em <userData>/config.json) -----------------
-const PADRAO = {
-  paleta: 'CommandOrControl+Alt+Space',
-  // Atalho direto por modo. Use null para desativar um deles.
-  diretos: {
-    upper: 'CommandOrControl+Alt+U',
-    lower: 'CommandOrControl+Alt+L',
-    title: 'CommandOrControl+Alt+T',
-    sentence: 'CommandOrControl+Alt+S',
-    invert: 'CommandOrControl+Alt+I',
-    count: 'CommandOrControl+Alt+W',
-  },
-  indicador: true,            // aviso discreto perto do cursor após cada conversão
-  metodoAlternativo: false,   // esperas maiores, para programas lentos ou inconsistentes
-  manterSiglas: true,         // SIGLAS ficam intactas em Título/Sentença/APA
-  palavras: [],               // capitalização própria: ["FedEx", "TRT-16"]
-  pontuacaoAutomatica: false, // corrige pontuação junto com Título/Sentença/APA
-};
+// ---- Configuração (<userData>/config.json; editável pela janela de Configurações) ----
+const { PADRAO, normalizar, validar } = require('./src/config');
+const arquivoConfig = () => path.join(app.getPath('userData'), 'config.json');
 function carregarConfig() {
-  try {
-    const f = path.join(app.getPath('userData'), 'config.json');
-    const user = JSON.parse(fs.readFileSync(f, 'utf8'));
-    return { ...PADRAO, ...user, diretos: { ...PADRAO.diretos, ...(user.diretos || {}) } };
-  } catch { return PADRAO; }
+  try { return normalizar(JSON.parse(fs.readFileSync(arquivoConfig(), 'utf8'))); }
+  catch { return normalizar({}); }
+}
+function gravarConfig(c) {
+  fs.mkdirSync(path.dirname(arquivoConfig()), { recursive: true });
+  fs.writeFileSync(arquivoConfig(), JSON.stringify(c, null, 2) + '\n');
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -171,22 +157,55 @@ async function escolher(modo) {
   finally { ocupado = false; }
 }
 
+// Registra os atalhos globais. Devolve a lista dos que outro programa já usa.
 function registrarAtalhos() {
+  globalShortcut.unregisterAll();
   const falhas = [];
   const reg = (acc, fn) => {
     if (!acc) return;
-    if (!globalShortcut.register(acc, fn)) falhas.push(acc);
+    let ok = false;
+    try { ok = globalShortcut.register(acc, fn); } catch { ok = false; }
+    if (!ok) falhas.push(acc);
   };
   reg(cfg.paleta, abrirPaleta);
   for (const [modo, acc] of Object.entries(cfg.diretos)) reg(acc, () => aplicarDireto(modo));
+  return falhas;
+}
+function avisarFalhas(falhas) {
   if (falhas.length) aviso(`Atalhos já em uso por outro programa: ${falhas.join(', ')}`, 6000, true);
 }
 
-function criarBandeja() {
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: 16, height: 16 }));
-  tray.setToolTip('AlterCase');
-  const menu = Menu.buildFromTemplate([
-    { label: `Abrir paleta (${cfg.paleta})`, click: abrirPaleta },
+// ---- Janela de configurações --------------------------------------------------------
+let janelaCfg = null;
+function abrirConfig() {
+  if (janelaCfg && !janelaCfg.isDestroyed()) { janelaCfg.show(); janelaCfg.focus(); return; }
+  janelaCfg = new BrowserWindow({
+    width: 700, height: 760, title: 'AlterCase — Configurações', autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
+  });
+  janelaCfg.setMenu(null);
+  janelaCfg.loadFile('settings.html');
+  // Enquanto a janela está em foco, os atalhos globais ficam suspensos para poder gravar combinações.
+  janelaCfg.on('focus', () => globalShortcut.unregisterAll());
+  janelaCfg.on('blur', () => registrarAtalhos());
+  janelaCfg.on('closed', () => { janelaCfg = null; registrarAtalhos(); });
+}
+
+function aplicarConfig(nova, iniciar) {
+  cfg = nova;
+  gravarConfig(cfg);
+  if (typeof iniciar === 'boolean') app.setLoginItemSettings({ openAtLogin: iniciar });
+  const falhas = registrarAtalhos(); // testa o registro de verdade
+  if (janelaCfg && !janelaCfg.isDestroyed() && janelaCfg.isFocused()) globalShortcut.unregisterAll();
+  construirMenu();
+  return falhas;
+}
+
+function construirMenu() {
+  if (!tray) return;
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: `Abrir paleta (${cfg.paleta.replace('CommandOrControl', 'Ctrl')})`, click: abrirPaleta },
+    { label: 'Configurações…', click: abrirConfig },
     { type: 'separator' },
     {
       label: 'Iniciar com o sistema', type: 'checkbox',
@@ -194,19 +213,39 @@ function criarBandeja() {
       click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked }),
     },
     { label: 'Sair', role: 'quit' },
-  ]);
-  tray.setContextMenu(menu);
+  ]));
+}
+
+function criarBandeja() {
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: 16, height: 16 }));
+  tray.setToolTip('AlterCase');
+  tray.on('double-click', abrirConfig);
+  construirMenu();
 }
 
 // ---- Ciclo de vida ------------------------------------------------------------
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  // Abrir o programa de novo (atalho do Menu Iniciar) leva às configurações.
+  app.on('second-instance', () => { if (app.isReady()) abrirConfig(); });
   app.whenReady().then(() => {
     if (process.platform === 'darwin') app.dock.hide();
     cfg = carregarConfig();
     criarJanela();
     criarBandeja();
-    registrarAtalhos();
+    avisarFalhas(registrarAtalhos());
+    if (process.argv.includes('--configuracoes')) abrirConfig();
+    ipcMain.handle('cfg:ler', () => ({
+      cfg, padrao: PADRAO, iniciar: app.getLoginItemSettings().openAtLogin,
+      modos: MODES.map(({ id, key, label }) => ({ id, key, label })),
+    }));
+    ipcMain.handle('cfg:salvar', (_e, entrada, iniciar) => {
+      const nova = normalizar(entrada);
+      const erros = validar(nova);
+      if (erros.length) return { ok: false, erros };
+      return { ok: true, falhas: aplicarConfig(nova, iniciar === true), cfg: nova };
+    });
+    ipcMain.on('cfg:fechar', () => { if (janelaCfg && !janelaCfg.isDestroyed()) janelaCfg.close(); });
     ipcMain.handle('modos', () => MODES.map(({ id, key, label }) => ({ id, key, label })));
     ipcMain.on('escolher', (_e, modo) => { if (MODES.some((m) => m.id === modo)) escolher(modo); });
     ipcMain.on('fechar', cancelarPaleta);

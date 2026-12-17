@@ -38,8 +38,22 @@ marcações nos modos que mantêm o tamanho do texto (maiúsculas, minúsculas, 
 remover acentos, sobrescrito/subscrito). Nos demais modos (camelCase, espaços, pontuação...) e quando a conversão mudaria o
 tamanho do texto (por exemplo "ß" → "SS"), a formatação é perdida e cola-se só texto.
 
-## Configuração
-Crie `config.json` na pasta de dados do app (`%APPDATA%/AlterCase` no Windows) para ajustar. Todos os campos são opcionais:
+## Configurações
+Abra pelo menu da bandeja (**Configurações…**, ou duplo clique no ícone). Abrir o programa de novo também leva até lá.
+Pela janela você:
+
+- **Troca os atalhos** de todos os modos e da paleta: clique no campo e pressione a combinação. Backspace ou ✕ limpa.
+  Combinações repetidas ou sem Ctrl/Alt/Windows são recusadas, apontando o campo. Se outro programa já usa o atalho
+  (o AnyCase, por exemplo), o app avisa ao salvar.
+- Liga ou desliga: **iniciar com o sistema**, aviso perto do cursor, **manter siglas**, **correção de pontuação junto com
+  Título e Sentença** (desligada por padrão, porque altera mais do que a caixa) e **método alternativo** (esperas maiores,
+  para programas que convertem de forma inconsistente).
+- Edita a lista de **palavras com capitalização própria** (FedEx, TRT-16, PJe), válidas em Título, Sentença e APA.
+
+As mudanças valem na hora, sem reiniciar. O app já nasce na bandeja, sem janela. Com o atalho global suspenso enquanto a
+janela de configurações está em foco, para que você consiga gravar combinações.
+
+Tudo fica em `config.json` na pasta de dados do app (`%APPDATA%/AlterCase` no Windows), que também pode ser editado à mão:
 
 ```json
 {
@@ -52,14 +66,9 @@ Crie `config.json` na pasta de dados do app (`%APPDATA%/AlterCase` no Windows) p
   "pontuacaoAutomatica": false
 }
 ```
-- `diretos`: atalho por modo (use o `id` do modo, como `upper`, `title`, `snake`, `punct`, `count`); `null` desativa.
-- `indicador`: mostra "✓ Convertido" perto do cursor. Avisos de erro aparecem sempre.
-- `metodoAlternativo`: esperas maiores entre copiar, colar e restaurar. Ative se um programa converter de forma inconsistente.
-- `manterSiglas`: em Título, Sentença e APA, palavras já em MAIÚSCULAS (TRT, CNJ) ficam como estão. Só vale quando o texto
-  também tem minúsculas; um texto todo em maiúsculas é convertido por inteiro. Maiúsculas e minúsculas ignoram esta opção.
-- `palavras`: capitalização própria, aplicada em Título, Sentença e APA (não em MAIÚSCULAS/minúsculas).
-- `pontuacaoAutomatica`: aplica a correção de pontuação junto com Título, Sentença e APA. Desligada por padrão, porque altera
-  mais do que a caixa.
+Os `id` dos modos usados em `diretos` são: `upper`, `lower`, `title`, `sentence`, `apa`, `invert`, `alternate`, `camel`,
+`pascal`, `snake`, `kebab`, `constant`, `noaccent`, `spaces`, `punct`, `super`, `sub`, `normal` e `count`.
+Valores inválidos são ignorados e voltam ao padrão.
 
 ## Como funciona e limitações
 O app envia Ctrl/Cmd+C, lê a área de transferência, converte, cola com Ctrl/Cmd+V e restaura o que estava nela.

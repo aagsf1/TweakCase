@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AlterCase — Configurações</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f9fafb; --card:#fff; --fg:#111827; --mut:#6b7280; --bd:#d1d5db; --ac:#2563eb; --err:#dc2626; --ok:#15803d; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111827; --card:#1f2937; --fg:#f3f4f6; --mut:#9ca3af; --bd:#374151; --err:#f87171; --ok:#4ade80; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 20px 90px; }
+  h1 { font-size: 18px; margin: 4px 0 14px; }
+  section { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  h2 { font-size: 14px; margin:0 0 4px; }
+  p.d { color:var(--mut); margin:0 0 10px; font-size:12.5px; }
+  .linha { display:flex; align-items:center; gap:10px; padding:4px 0; }
+  .linha label { flex:1; }
+  .linha label small { color:var(--mut); }
+  input.at { width:210px; padding:5px 8px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; font:13px ui-monospace, monospace; cursor:pointer; }
+  input.at:focus { outline:2px solid var(--ac); }
+  input.at.erro { border-color:var(--err); }
+  button { padding:6px 12px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; cursor:pointer; font:inherit; }
+  button.x { padding:4px 8px; color:var(--mut); }
+  button.pri { background:var(--ac); border-color:var(--ac); color:#fff; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:5px 0; }
+  .opt input { margin-top:3px; }
+  .opt span small { display:block; color:var(--mut); }
+  textarea { width:100%; height:90px; padding:6px 8px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; font:13px ui-monospace, monospace; resize:vertical; }
+  .msg { color:var(--err); font-size:12px; min-width:0; }
+  footer { position:fixed; left:0; right:0; bottom:0; display:flex; gap:10px; align-items:center; padding:10px 20px; background:var(--card); border-top:1px solid var(--bd); }
+  footer .sp { flex:1; }
+  #status { font-size:12.5px; }
+  #status.ok { color:var(--ok); } #status.err { color:var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Configurações do AlterCase</h1>
+
+  <section>
+    <h2>Atalhos globais</h2>
+    <p class="d">Clique no campo e pressione a combinação. Inclua Ctrl, Alt ou a tecla Windows. Backspace limpa o atalho. Em teclado ABNT2, Ctrl+Alt equivale a AltGr; se notar interferência na digitação, prefira Ctrl+Shift ou a tecla Windows.</p>
+    <div id="atalhos"></div>
+  </section>
+
+  <section>
+    <h2>Opções</h2>
+    <label class="opt"><input type="checkbox" id="iniciar"><span>Iniciar com o sistema<small>O AlterCase abre sozinho na bandeja ao ligar o computador.</small></span></label>
+    <label class="opt"><input type="checkbox" id="indicador"><span>Mostrar aviso perto do cursor<small>"✓ Convertido" após cada conversão. Avisos de erro aparecem sempre.</small></span></label>
+    <label class="opt"><input type="checkbox" id="manterSiglas"><span>Manter siglas<small>Em Título, Sentença e APA, palavras já em MAIÚSCULAS (TRT, CNJ) não mudam. Só vale se o texto tiver minúsculas.</small></span></label>
+    <label class="opt"><input type="checkbox" id="pontuacaoAutomatica"><span>Corrigir pontuação junto com Título e Sentença<small>Altera mais do que a caixa (espaços antes de vírgulas etc.). Desligado por padrão.</small></span></label>
+    <label class="opt"><input type="checkbox" id="metodoAlternativo"><span>Método alternativo<small>Esperas maiores ao copiar e colar. Use se algum programa converter de forma inconsistente.</small></span></label>
+  </section>
+
+  <section>
+    <h2>Palavras com capitalização própria</h2>
+    <p class="d">Uma por linha (FedEx, TRT-16, PJe). Valem em Título, Sentença e APA.</p>
+    <textarea id="palavras" spellcheck="false"></textarea>
+  </section>
+</main>
+<footer>
+  <button id="padrao">Restaurar padrões</button>
+  <span id="status"></span>
+  <span class="sp"></span>
+  <button id="cancelar">Fechar</button>
+  <button id="salvar" class="pri">Salvar</button>
+</footer>
+<script>
+  const mac = /Mac/.test(navigator.platform);
+  let estado, modos, padrao;
+  const campos = {}; // id -> input
+
+  const bonito = (a) => (a || '').replace(/CommandOrControl/g, mac ? 'Cmd' : 'Ctrl').replace(/Super/g, mac ? 'Cmd' : 'Win');
+
+  function tecla(e) {
+    const c = e.code;
+    if (/^(Control|Alt|Shift|Meta|OS)/.test(c)) return null;
+    if (/^Key[A-Z]$/.test(c)) return c.slice(3);
+    if (/^Digit\d$/.test(c)) return c.slice(5);
+    if (/^F\d{1,2}$/.test(c)) return c;
+    const m = { Space:'Space', Tab:'Tab', Enter:'Enter', Insert:'Insert', Home:'Home', End:'End', PageUp:'PageUp', PageDown:'PageDown',
+      ArrowUp:'Up', ArrowDown:'Down', ArrowLeft:'Left', ArrowRight:'Right', NumpadAdd:'Plus' };
+    return m[c] || null;
+  }
+  function acelerador(e) {
+    const t = tecla(e);
+    if (!t) return null;
+    const m = [];
+    if (mac) { if (e.metaKey) m.push('CommandOrControl'); if (e.ctrlKey) m.push('Control'); }
+    else { if (e.ctrlKey) m.push('CommandOrControl'); if (e.metaKey) m.push('Super'); }
+    if (e.altKey) m.push('Alt');
+    if (e.shiftKey) m.push('Shift');
+    return { m, t };
+  }
+
+  function linha(id, rotulo, dica) {
+    const d = document.createElement('div'); d.className = 'linha';
+    const l = document.createElement('label'); l.textContent = rotulo;
+    if (dica) { const s = document.createElement('small'); s.textContent = ' ' + dica; l.append(s); }
+    const i = document.createElement('input'); i.className = 'at'; i.readOnly = true; i.id = 'at-' + id;
+    i.dataset.valor = '';
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Limpar';
+    const msg = document.createElement('span'); msg.className = 'msg';
+    const set = (v) => { i.dataset.valor = v || ''; i.value = v ? bonito(v) : ''; i.placeholder = 'sem atalho'; i.classList.remove('erro'); msg.textContent = ''; };
+    i.set = set; i.msg = msg;
+    i.addEventListener('keydown', (e) => {
+      e.preventDefault();
+      if ((e.key === 'Backspace' || e.key === 'Delete') && !e.ctrlKey && !e.altKey && !e.metaKey) return set(null);
+      if (e.key === 'Tab') return i.blur();
+      const r = acelerador(e);
+      if (!r) return;
+      if (!r.m.some((x) => x !== 'Shift')) { msg.textContent = 'inclua Ctrl, Alt ou Win'; i.classList.add('erro'); return; }
+      set([...r.m, r.t].join('+'));
+    });
+    x.onclick = () => set(null);
+    d.append(l, i, x, msg);
+    document.getElementById('atalhos').append(d);
+    campos[id] = i;
+    return i;
+  }
+
+  function preencher(cfg, iniciar) {
+    campos.paleta.set(cfg.paleta);
+    for (const m of modos) campos[m.id].set(cfg.diretos[m.id] || null);
+    for (const k of ['indicador', 'manterSiglas', 'pontuacaoAutomatica', 'metodoAlternativo']) document.getElementById(k).checked = !!cfg[k];
+    document.getElementById('iniciar').checked = !!iniciar;
+    document.getElementById('palavras').value = (cfg.palavras || []).join('\n');
+  }
+
+  function coletar() {
+    const cfg = { paleta: campos.paleta.dataset.valor || padrao.paleta, diretos: {}, palavras: [] };
+    for (const m of modos) cfg.diretos[m.id] = campos[m.id].dataset.valor || null;
+    for (const k of ['indicador', 'manterSiglas', 'pontuacaoAutomatica', 'metodoAlternativo']) cfg[k] = document.getElementById(k).checked;
+    cfg.palavras = document.getElementById('palavras').value.split(/\r?\n/);
+    return cfg;
+  }
+
+  function status(t, cls) { const s = document.getElementById('status'); s.textContent = t; s.className = cls || ''; }
+
+  async function iniciar() {
+    const r = await api.cfg.ler();
+    estado = r.cfg; modos = r.modos; padrao = r.padrao;
+    linha('paleta', 'Abrir paleta', '(escolhe o modo)');
+    for (const m of modos) linha(m.id, m.label, m.key ? `(tecla ${m.key} na paleta)` : '');
+    preencher(estado, r.iniciar);
+  }
+
+  document.getElementById('padrao').onclick = () => { preencher(padrao, false); status('Padrões carregados. Clique em Salvar para aplicar.'); };
+  document.getElementById('cancelar').onclick = () => api.cfg.fechar();
+  document.getElementById('salvar').onclick = async () => {
+    for (const c of Object.values(campos)) { c.classList.remove('erro'); c.msg.textContent = ''; }
+    const r = await api.cfg.salvar(coletar(), document.getElementById('iniciar').checked);
+    if (!r.ok) {
+      for (const e of r.erros) { const c = campos[e.campo]; if (c) { c.classList.add('erro'); c.msg.textContent = e.erro; } }
+      return status('Corrija os campos em vermelho.', 'err');
+    }
+    document.getElementById('palavras').value = r.cfg.palavras.join('\n');
+    if (r.falhas.length) status('Salvo. Em uso por outro programa: ' + r.falhas.map(bonito).join(', '), 'err');
+    else status('Salvo e aplicado.', 'ok');
+  };
+  iniciar();
+</script>
+</body>
+</html>
