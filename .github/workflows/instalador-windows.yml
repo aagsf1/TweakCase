@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
@@ -19,6 +20,38 @@ jobs:
 
       - name: Compilar
         run: cargo build --release
+
+      # ---- Assinatura (só roda se a SignPath estiver configurada; veja docs/assinatura.md) ----
+      - name: Enviar executável para assinar
+        id: exe-sem-assinatura
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: altercase-exe-sem-assinatura
+          path: target/release/altercase.exe
+
+      - name: Assinar executável (SignPath)
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: exe
+          github-artifact-id: ${{ steps.exe-sem-assinatura.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: assinado-exe
+
+      - name: Usar o executável assinado
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem -Recurse assinado-exe -Filter altercase.exe | Select-Object -First 1
+          if (-not $f) { throw "executável assinado não encontrado" }
+          Copy-Item $f.FullName target\release\altercase.exe -Force
+          $s = Get-AuthenticodeSignature target\release\altercase.exe
+          if ($s.Status -ne 'Valid') { throw "assinatura do executável inválida: $($s.Status)" }
 
       - name: Instalar NSIS
         run: choco install nsis -y --no-progress
@@ -39,6 +72,42 @@ jobs:
           $h = (Get-FileHash "dist\AlterCase-Setup-$versao.exe" -Algorithm SHA256).Hash.ToLower()
           "SHA256=$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Enviar instalador para assinar
+        id: instalador-sem-assinatura
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: altercase-instalador-sem-assinatura
+          path: dist/*.exe
+
+      - name: Assinar instalador (SignPath)
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: instalador
+          github-artifact-id: ${{ steps.instalador-sem-assinatura.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: assinado-instalador
+
+      - name: Usar o instalador assinado e conferir
+        shell: pwsh
+        run: |
+          $assinado = '${{ vars.SIGNPATH_ORGANIZATION_ID }}' -ne ''
+          if ($assinado) {
+            $f = Get-ChildItem -Recurse assinado-instalador -Filter 'AlterCase-Setup-*.exe' | Select-Object -First 1
+            if (-not $f) { throw "instalador assinado não encontrado" }
+            Copy-Item $f.FullName "dist\$($f.Name)" -Force
+            $s = Get-AuthenticodeSignature "dist\$($f.Name)"
+            if ($s.Status -ne 'Valid') { throw "assinatura do instalador inválida: $($s.Status)" }
+          }
+          $arq = Get-ChildItem dist -Filter 'AlterCase-Setup-*.exe' | Select-Object -First 1
+          "SHA256=$((Get-FileHash $arq.FullName -Algorithm SHA256).Hash.ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ASSINADO=$(if ($assinado) { 'sim' } else { 'nao' })" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - uses: actions/upload-artifact@v4
         with:
           name: AlterCase-instalador-windows
@@ -51,4 +120,4 @@ jobs:
         run: |
           gh release create "v${VERSAO}-build${{ github.run_number }}" dist/*.exe \
             --title "AlterCase ${VERSAO} (build ${{ github.run_number }})" \
-            --notes "Instalador Windows (x64). SHA-256: ${SHA256}"
+            --notes "Instalador Windows (x64). Assinado digitalmente: ${ASSINADO}. SHA-256: ${SHA256}"
