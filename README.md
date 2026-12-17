@@ -1,4 +1,4 @@
-# ChangeCase
+# AlterCase
 
 App de bandeja que converte a caixa do texto selecionado em **qualquer programa**, por atalho global.
 
@@ -22,7 +22,7 @@ MAIÚSCULAS, minúsculas, Título (preposições do português ficam minúsculas
 camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE e Remover acentos.
 
 ## Configuração
-Crie `config.json` na pasta de dados do app (`%APPDATA%/ChangeCase` no Windows) para trocar atalhos:
+Crie `config.json` na pasta de dados do app (`%APPDATA%/AlterCase` no Windows) para trocar atalhos:
 
 ```json
 { "paleta": "CommandOrControl+Shift+Space", "diretos": { "upper": "CommandOrControl+Alt+K", "invert": null } }

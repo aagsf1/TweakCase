@@ -1,5 +1,5 @@
 {
-  "name": "changecase",
+  "name": "altercase",
   "version": "0.1.0",
   "description": "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global.",
   "main": "main.js",
@@ -14,8 +14,8 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "io.github.aagsf1.changecase",
-    "productName": "ChangeCase",
+    "appId": "io.github.aagsf1.altercase",
+    "productName": "AlterCase",
     "files": [
       "main.js",
       "preload.js",

@@ -72,8 +72,8 @@ let pendente = null;
 let ocupado = false;
 
 function aviso(msg) {
-  if (tray && process.platform === 'win32') tray.displayBalloon({ title: 'ChangeCase', content: msg });
-  else console.log('[changecase]', msg);
+  if (tray && process.platform === 'win32') tray.displayBalloon({ title: 'AlterCase', content: msg });
+  else console.log('[altercase]', msg);
 }
 
 async function aplicarDireto(modo) {
@@ -146,7 +146,7 @@ function registrarAtalhos(cfg) {
 
 function criarBandeja(cfg) {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: 16, height: 16 }));
-  tray.setToolTip('ChangeCase');
+  tray.setToolTip('AlterCase');
   const menu = Menu.buildFromTemplate([
     { label: `Abrir paleta (${cfg.paleta})`, click: abrirPaleta },
     { type: 'separator' },
