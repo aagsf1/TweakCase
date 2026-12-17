@@ -74,7 +74,7 @@ marcá-lo mesmo assim; nesse caso, veja o SHA-256 publicado em cada release e co
 - Só existe versão para Windows.
 
 ## Privacidade e licença
-O AlterCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE).
+O AlterCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE). Bibliotecas de terceiros: [THIRD-PARTY.md](THIRD-PARTY.md). Segurança: [SECURITY.md](SECURITY.md).
 
 ## Desenvolvimento
 ```bash
