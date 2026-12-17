@@ -1,0 +1,52 @@
+[package]
+name = "altercase"
+version = "0.4.0"
+edition = "2021"
+description = "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global."
+license = "MIT"
+repository = "https://github.com/aagsf1/altercase"
+rust-version = "1.80"
+
+[lib]
+name = "altercase"
+path = "src/lib.rs"
+
+[[bin]]
+name = "altercase"
+path = "src/main.rs"
+
+[dependencies]
+fancy-regex = "0.14"
+unicode-general-category = "1"
+unicode-normalization = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+tao = "0.34"
+wry = "0.52"
+tray-icon = { version = "0.21", default-features = false }
+global-hotkey = "0.7"
+clipboard-win = "5"
+winreg = "0.55"
+dirs = "6"
+png = "0.17"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_LibraryLoader",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Threading",
+  "Win32_Security",
+] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

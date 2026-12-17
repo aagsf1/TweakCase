@@ -1,0 +1,7 @@
+# Compilação cruzada a partir do Linux (mingw). No Windows, o destino padrão (MSVC) é usado.
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+
+# Liga o runtime C estaticamente: o .exe não exige o "Visual C++ Redistributable".
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -13,18 +13,39 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm install
-      - run: npm test
-      - run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Testes
+        run: cargo test --release
+
+      - name: Compilar
+        run: cargo build --release
+
+      - name: Instalar NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Gerar instalador
+        shell: pwsh
+        run: |
+          $versao = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 `
+            "/DEXE=$PWD\target\release\altercase.exe" `
+            "/DICONE=$PWD\assets\icon.ico" `
+            "/DVERSAO=$versao" `
+            "/DSAIDA=$PWD\dist\AlterCase-Setup-$versao.exe" `
+            installer\altercase.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis falhou" }
+          "VERSAO=$versao" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $h = (Get-FileHash "dist\AlterCase-Setup-$versao.exe" -Algorithm SHA256).Hash.ToLower()
+          "SHA256=$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - uses: actions/upload-artifact@v4
         with:
           name: AlterCase-instalador-windows
           path: dist/*.exe
+
       - name: Publicar instalador numa Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v0.1.0-build${{ github.run_number }}" dist/*.exe --title "AlterCase build ${{ github.run_number }}" --notes "Instalador Windows (x64)."
+        run: gh release create "v${VERSAO}-build${{ github.run_number }}" dist/*.exe --title "AlterCase ${VERSAO} (build ${{ github.run_number }})" --notes "Instalador Windows (x64). SHA-256: ${SHA256}"
