@@ -47,6 +47,8 @@ Section "AlterCase" SecPrincipal
 
   SetOutPath "$INSTDIR"
   File "${EXE}"
+  File "..\LICENSE"
+  File "..\LICENCAS-TERCEIROS.txt"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateShortcut "$SMPROGRAMS\${NOME}.lnk" "$INSTDIR\altercase.exe"
 
@@ -64,6 +66,8 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\altercase.exe"
+  Delete "$INSTDIR\LICENSE"
+  Delete "$INSTDIR\LICENCAS-TERCEIROS.txt"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\${NOME}.lnk"

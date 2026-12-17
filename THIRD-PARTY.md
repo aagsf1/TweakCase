@@ -32,9 +32,11 @@ Total: 133 pacotes. Quando a licença é "A OR B", vale a escolha de quem redist
 - **MIT, Apache-2.0, Zlib, Unicode-3.0 e similares** exigem manter os avisos de copyright e o texto da licença ao redistribuir. Os textos completos estão no código-fonte de cada pacote (baixado pelo Cargo) e nos repositórios listados abaixo. A BSL-1.0 (`clipboard-win`, `error-code`) dispensa o aviso em distribuição binária. O instalador atual **não** inclui esses textos; incluí-los é uma pendência (veja abaixo).
 - Inclui dependências de compilação (por exemplo, `winresource`), que não vão dentro do executável.
 
-## Pendência
+## Textos de licença
 
-Para cumprir os avisos de MIT/Apache ao distribuir o binário, gere um arquivo único com os textos de licença (por exemplo, com `cargo about` ou `cargo-bundle-licenses`) e inclua-o no instalador. Não fiz isso.
+O arquivo [LICENCAS-TERCEIROS.txt](LICENCAS-TERCEIROS.txt) reúne os textos de licença e avisos de copyright dos pacotes e é instalado junto com o programa (na pasta de instalação, ao lado do `LICENSE`). Ele é gerado por `python3 tools/gerar_licencas.py`, na raiz do repositório, com as dependências já baixadas. **Rode o script de novo sempre que o `Cargo.lock` mudar**; o CI não confere isso.
+
+Quatro pacotes não trazem arquivo de licença no código publicado (`clipboard-win` (BSL-1.0, que dispensa o aviso em binários), `webview2-com`, `webview2-com-macros` e `webview2-com-sys` (MIT)). O arquivo gerado os lista à parte, com a licença declarada.
 
 ## Lista completa
 
