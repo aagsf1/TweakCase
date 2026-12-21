@@ -12,6 +12,7 @@ const PEQUENAS: &[&str] = &[
 ];
 
 /// APA (inglês): artigos, conjunções e preposições de até 3 letras ficam minúsculos.
+/// As palavras de `PEQUENAS` (português) também ficam minúsculas, para títulos que misturam os idiomas.
 const APA_MENORES: &[&str] = &[
     "a", "an", "the", "and", "but", "or", "for", "nor", "as", "at", "by", "in", "of", "off", "on", "per", "to",
     "up", "via",
@@ -155,14 +156,17 @@ fn apa(t: &str, o: &Opcoes) -> String {
             };
             let forca = primeira || apos_hifen || APA_PRE.is_match(&ultimos).unwrap_or(false);
             primeira = false;
-            if !forca && contem(APA_MENORES, &l) { l } else { cap(&l) }
+            if !forca && (contem(APA_MENORES, &l) || contem(PEQUENAS, &l)) { l } else { cap(&l) }
         })
         .into_owned();
     // A última palavra também é capitalizada.
     ULTIMA
         .replace(&r, |c: &Captures| {
             let w = &c[1];
-            let nova = if manter && eh_sigla(w) {
+            let l = low(w);
+            // Em português, preposição/artigo no fim continua minúsculo (a regra da última palavra é do inglês).
+            let so_pt = contem(PEQUENAS, &l) && !contem(APA_MENORES, &l);
+            let nova = if (manter && eh_sigla(w)) || so_pt {
                 w.to_string()
             } else {
                 let mut it = w.chars();

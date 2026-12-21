@@ -90,6 +90,14 @@ fn palavras_proprias_valem_em_titulo_sentenca_apa_e_respeitam_fronteiras() {
 }
 
 #[test]
+fn apa_mantem_minusculas_palavras_pequenas_do_portugues() {
+    assert_eq!(c("manual de uso para o programa no trabalho", "apa"), "Manual de Uso para o Programa no Trabalho");
+    assert_eq!(c("a casa e o jardim", "apa"), "A Casa e o Jardim");
+    assert_eq!(c("DE PARA NO", "apa"), "De para no");
+    assert_eq!(c("introdução: o início. a seguir, de novo", "apa"), "Introdução: O Início. A Seguir, de Novo");
+}
+
+#[test]
 fn titulo_apa() {
     assert_eq!(c("the art of war and peace: a study in contrasts", "apa"), "The Art of War and Peace: A Study in Contrasts");
     assert_eq!(c("how to be self-aware with others", "apa"), "How to Be Self-Aware With Others");
