@@ -35,7 +35,6 @@
   .sobre-nome { margin:0 0 2px; font-size:15px; }
   dl.info { display:grid; grid-template-columns:max-content 1fr; gap:3px 14px; margin:8px 0; font-size:13px; }
   dl.info dt { color:var(--mut); } dl.info dd { margin:0; }
-  h2.sub { margin-top:14px; }
   table.diag { border-collapse:collapse; width:100%; font-size:12.5px; margin-bottom:6px; }
   table.diag td { padding:3px 6px; border-bottom:1px solid var(--bd); vertical-align:top; }
   table.diag td.ok { color:var(--ok); white-space:nowrap; } table.diag td.falha { color:var(--err); }
@@ -74,6 +73,15 @@
     <textarea id="palavras" spellcheck="false"></textarea>
   </section>
 
+  <section id="diagnostico">
+    <h2>Diagnóstico dos atalhos</h2>
+    <p class="d">Mostra se o Windows aceitou cada atalho e qual foi o último que chegou ao AlterCase. Se você aperta uma combinação em outro programa e ela não aparece em "Último atalho recebido", o Windows não a entregou ao AlterCase.</p>
+    <table id="diag" class="diag"></table>
+    <p id="diag-ultimo" class="d"></p>
+    <p id="diag-nota" class="d"></p>
+    <button id="diag-testar">Testar atalhos agora</button>
+  </section>
+
   <section id="sobre">
     <h2>Sobre</h2>
     <p class="sobre-nome"><b>AlterCase</b> <span id="sobre-versao"></span></p>
@@ -85,12 +93,6 @@
       <dt>Licença</dt><dd id="sobre-l">MIT, software livre e sem garantias</dd>
       <dt>Configuração</dt><dd>%APPDATA%\AlterCase\config.json</dd>
     </dl>
-    <h2 class="sub">Diagnóstico dos atalhos</h2>
-    <p class="d">Mostra se o Windows aceitou cada atalho e qual foi o último que chegou ao AlterCase. Se você aperta uma combinação em outro programa e ela não aparece em "Último atalho recebido", o Windows não a entregou ao AlterCase.</p>
-    <table id="diag" class="diag"></table>
-    <p id="diag-ultimo" class="d"></p>
-    <p id="diag-nota" class="d"></p>
-    <button id="diag-testar">Testar atalhos agora</button>
     <div class="links">
       <a href="#" data-url="">Página do projeto</a>
       <a href="#" data-url="/releases">Versões (releases)</a>
