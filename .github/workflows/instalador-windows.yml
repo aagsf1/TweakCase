@@ -60,6 +60,7 @@ jobs:
         shell: pwsh
         run: |
           $versao = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          if ($versao -notmatch '^\d+\.\d+\.\d+$') { throw "versão '$versao' no Cargo.toml deve ser X.Y.Z (só números)" }
           New-Item -ItemType Directory -Force dist | Out-Null
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 `
             "/DEXE=$PWD\target\release\altercase.exe" `
@@ -118,7 +119,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${VERSAO}-build${{ github.run_number }}" dist/*.exe \
+          # A tag é a versão do Cargo.toml (vX.Y.Z). Se já existe release dessa versão, não publica de novo:
+          # suba a versão no Cargo.toml para lançar uma nova.
+          if gh release view "v${VERSAO}" >/dev/null 2>&1; then
+            echo "::warning::A versão ${VERSAO} já tem release. Suba a versão no Cargo.toml para publicar outra."
+            exit 0
+          fi
+          gh release create "v${VERSAO}" dist/*.exe \
             --target "${{ github.sha }}" \
-            --title "AlterCase ${VERSAO} (build ${{ github.run_number }})" \
-            --notes "Instalador Windows (x64). Assinado digitalmente: ${ASSINADO}. SHA-256: ${SHA256}"
+            --title "AlterCase ${VERSAO}" \
+            --notes "Instalador Windows (x64). Assinado digitalmente: ${ASSINADO}. SHA-256: ${SHA256}. Mudanças: CHANGELOG.md"

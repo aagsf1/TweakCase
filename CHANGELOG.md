@@ -1,0 +1,13 @@
+# Histórico de versões
+
+A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
+
+## 0.4.1 (2026-12-21)
+- Modo Título APA: artigos, preposições e conjunções do português ("de", "para", "no", "e", "o"…) ficam em minúsculas, exceto no início da frase.
+- Configurações: removida a dica "(tecla X na paleta)" dos nomes dos modos.
+- Instalador e desinstalador encerram o AlterCase se ele estiver aberto.
+- Textos de licença das bibliotecas de terceiros incluídos no instalador.
+- A tag da release passou a apontar para o commit compilado.
+
+## 0.4.0 (2026-12-17)
+- Reescrita completa em Rust (antes, Electron). Sem uso de PowerShell, sem rede.
