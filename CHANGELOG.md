@@ -2,6 +2,9 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.4.2 (2026-12-21)
+- Configurações: cada atalho global ganhou um ícone "?" com um balão que explica o que o modo faz, com exemplo.
+
 ## 0.4.1 (2026-12-21)
 - Modo Título APA: artigos, preposições e conjunções do português ("de", "para", "no", "e", "o"…) ficam em minúsculas, exceto no início da frase.
 - Configurações: removida a dica "(tecla X na paleta)" dos nomes dos modos.

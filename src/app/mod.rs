@@ -183,7 +183,7 @@ struct App {
 
 fn lista_modos() -> Value {
     Value::Array(
-        MODOS.iter().map(|m| json!({ "id": m.id, "key": m.tecla.to_string(), "label": m.rotulo })).collect(),
+        MODOS.iter().map(|m| json!({ "id": m.id, "key": m.tecla.to_string(), "label": m.rotulo, "desc": m.descricao })).collect(),
     )
 }
 

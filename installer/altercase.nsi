@@ -1,10 +1,10 @@
 ; Instalador do AlterCase (NSIS). Instala só para o usuário atual: não exige administrador.
-; Uso: makensis -DEXE=caminho\altercase.exe -DICONE=caminho\icon.ico -DVERSAO=0.4.1 -DSAIDA=caminho\Setup.exe altercase.nsi
+; Uso: makensis -DEXE=caminho\altercase.exe -DICONE=caminho\icon.ico -DVERSAO=0.4.2 -DSAIDA=caminho\Setup.exe altercase.nsi
 Unicode true
 SetCompressor /SOLID lzma
 
 !ifndef VERSAO
-  !define VERSAO "0.4.1"
+  !define VERSAO "0.4.2"
 !endif
 !define NOME "AlterCase"
 

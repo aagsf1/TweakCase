@@ -39,6 +39,8 @@ pub struct Modo {
     pub id: &'static str,
     pub tecla: char,
     pub rotulo: &'static str,
+    /// Explicação curta mostrada nas Configurações.
+    pub descricao: &'static str,
     /// Modos "de ação" só informam (contar palavras) e não substituem o texto.
     pub acao: bool,
     f: fn(&str, &Opcoes) -> String,
@@ -290,33 +292,33 @@ pub fn contar(t: &str) -> String {
 }
 
 macro_rules! modo {
-    ($id:expr, $k:expr, $r:expr, $f:expr) => {
-        Modo { id: $id, tecla: $k, rotulo: $r, acao: false, f: $f }
+    ($id:expr, $k:expr, $r:expr, $d:expr, $f:expr) => {
+        Modo { id: $id, tecla: $k, rotulo: $r, descricao: $d, acao: false, f: $f }
     };
 }
 
 pub static MODOS: &[Modo] = &[
-    modo!("upper", 'U', "MAIÚSCULAS", |t, _| up(t)),
-    modo!("lower", 'L', "minúsculas", |t, _| low(t)),
-    modo!("title", 'T', "Título", titulo),
-    modo!("sentence", 'S', "Sentença", sentenca),
-    modo!("apa", 'E', "Título APA (inglês)", apa),
-    modo!("invert", 'I', "iNVERTER", |t, _| inverter(t)),
-    modo!("alternate", 'A', "aLtErNaDa", |t, _| alternar(t)),
-    modo!("camel", 'C', "camelCase", |t, _| {
+    modo!("upper", 'U', "MAIÚSCULAS", "Converte todo o texto selecionado para MAIÚSCULAS. Ex.: casa nova → CASA NOVA.", |t, _| up(t)),
+    modo!("lower", 'L', "minúsculas", "Converte todo o texto selecionado para minúsculas. Ex.: CASA NOVA → casa nova.", |t, _| low(t)),
+    modo!("title", 'T', "Título", "Primeira letra de cada palavra em maiúscula. Artigos, preposições e conjunções do português (de, da, para, e…) ficam em minúsculas, exceto no início. Ex.: manual de uso → Manual de Uso.", titulo),
+    modo!("sentence", 'S', "Sentença", "Só a primeira letra de cada frase fica em maiúscula; o resto vai para minúsculas. Ex.: ISTO É UM TESTE. OUTRA FRASE. → Isto é um teste. Outra frase.", sentenca),
+    modo!("apa", 'E', "Título APA (inglês)", "Título no padrão APA: palavras pequenas do inglês (the, of, to…) e do português (de, para, no, e, o…) ficam em minúsculas, exceto no início da frase. Ex.: the art of war → The Art of War.", apa),
+    modo!("invert", 'I', "iNVERTER", "Inverte a caixa de cada letra. Ex.: Casa Nova → cASA nOVA.", |t, _| inverter(t)),
+    modo!("alternate", 'A', "aLtErNaDa", "Alterna minúscula e maiúscula, letra a letra. Ex.: casa nova → cAsA nOvA.", |t, _| alternar(t)),
+    modo!("camel", 'C', "camelCase", "Junta as palavras sem separador; a primeira em minúscula e as demais com inicial maiúscula. Ex.: meu texto aqui → meuTextoAqui.", |t, _| {
         palavras(t).iter().enumerate().map(|(i, w)| if i > 0 { cap(w) } else { low(w) }).collect()
     }),
-    modo!("pascal", 'P', "PascalCase", |t, _| palavras(t).iter().map(|w| cap(w)).collect()),
-    modo!("snake", 'N', "snake_case", |t, _| palavras(t).iter().map(|w| low(w)).collect::<Vec<_>>().join("_")),
-    modo!("kebab", 'K', "kebab-case", |t, _| palavras(t).iter().map(|w| low(w)).collect::<Vec<_>>().join("-")),
-    modo!("constant", 'O', "CONSTANT_CASE", |t, _| palavras(t).iter().map(|w| up(w)).collect::<Vec<_>>().join("_")),
-    modo!("noaccent", 'X', "Remover acentos", |t, _| sem_acentos(t)),
-    modo!("spaces", 'R', "Remover espaços extras", |t, _| espacos(t)),
-    modo!("punct", 'Q', "Corrigir pontuação", |t, _| pontuacao(t)),
-    modo!("super", 'Y', "Sobrescrito", |t, _| traduz(t, &MAP_SUP)),
-    modo!("sub", 'Z', "Subscrito", |t, _| traduz(t, &MAP_SUB)),
-    modo!("normal", 'M', "Normalizar sobre/subscrito", |t, _| traduz(t, &MAP_NORMAL)),
-    Modo { id: "count", tecla: 'W', rotulo: "Contar palavras", acao: true, f: |t, _| contar(t) },
+    modo!("pascal", 'P', "PascalCase", "Junta as palavras sem separador, todas com inicial maiúscula. Ex.: meu texto aqui → MeuTextoAqui.", |t, _| palavras(t).iter().map(|w| cap(w)).collect()),
+    modo!("snake", 'N', "snake_case", "Junta as palavras em minúsculas com sublinhado. Ex.: Meu Texto Aqui → meu_texto_aqui.", |t, _| palavras(t).iter().map(|w| low(w)).collect::<Vec<_>>().join("_")),
+    modo!("kebab", 'K', "kebab-case", "Junta as palavras em minúsculas com hífen. Ex.: Meu Texto Aqui → meu-texto-aqui.", |t, _| palavras(t).iter().map(|w| low(w)).collect::<Vec<_>>().join("-")),
+    modo!("constant", 'O', "CONSTANT_CASE", "Junta as palavras em MAIÚSCULAS com sublinhado. Ex.: Meu Texto Aqui → MEU_TEXTO_AQUI.", |t, _| palavras(t).iter().map(|w| up(w)).collect::<Vec<_>>().join("_")),
+    modo!("noaccent", 'X', "Remover acentos", "Remove acentos e cedilha. Ex.: ação, você → acao, voce.", |t, _| sem_acentos(t)),
+    modo!("spaces", 'R', "Remover espaços extras", "Remove espaços no fim das linhas e reduz espaços repetidos a um só.", |t, _| espacos(t)),
+    modo!("punct", 'Q', "Corrigir pontuação", "Corrige a pontuação em português: tira espaço antes de vírgula e ponto, coloca espaço depois. Não mexe em endereços de internet nem e-mails.", |t, _| pontuacao(t)),
+    modo!("super", 'Y', "Sobrescrito", "Converte letras, números e sinais para sobrescrito (caracteres Unicode). Ex.: x2 → ˣ². Nem toda fonte tem todos os caracteres.", |t, _| traduz(t, &MAP_SUP)),
+    modo!("sub", 'Z', "Subscrito", "Converte letras, números e sinais para subscrito (caracteres Unicode). Ex.: H2O → H₂O. Nem toda fonte tem todos os caracteres.", |t, _| traduz(t, &MAP_SUB)),
+    modo!("normal", 'M', "Normalizar sobre/subscrito", "Desfaz sobrescrito e subscrito, voltando aos caracteres normais. Ex.: x² → x2.", |t, _| traduz(t, &MAP_NORMAL)),
+    Modo { id: "count", tecla: 'W', rotulo: "Contar palavras", descricao: "Mostra a contagem de palavras e de caracteres do texto selecionado, sem alterá-lo.", acao: true, f: |t, _| contar(t) },
 ];
 
 pub fn modo(id: &str) -> Option<&'static Modo> {

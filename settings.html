@@ -20,6 +20,11 @@
   input.at { width:210px; padding:5px 8px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; font:13px ui-monospace, monospace; cursor:pointer; }
   input.at:focus { outline:2px solid var(--ac); }
   input.at.erro { border-color:var(--err); }
+  .ajuda { position:relative; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:8px; border:1px solid var(--mut); border-radius:50%; color:var(--mut); font:bold 11px system-ui, sans-serif; cursor:help; vertical-align:middle; user-select:none; }
+  .ajuda:hover, .ajuda:focus { color:var(--ac); border-color:var(--ac); outline:none; }
+  .ajuda::after { content:attr(data-ajuda); display:none; position:absolute; left:-6px; bottom:calc(100% + 8px); width:270px; padding:8px 10px; border:1px solid var(--bd); border-radius:8px; background:var(--card); color:var(--fg); font:12.5px/1.4 system-ui, sans-serif; font-weight:normal; text-align:left; white-space:normal; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:20; }
+  .ajuda.abaixo::after { bottom:auto; top:calc(100% + 8px); }
+  .ajuda:hover::after, .ajuda:focus::after { display:block; }
   button { padding:6px 12px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; cursor:pointer; font:inherit; }
   button.x { padding:4px 8px; color:var(--mut); }
   button.pri { background:var(--ac); border-color:var(--ac); color:#fff; }
@@ -94,10 +99,17 @@
     return { m, t };
   }
 
-  function linha(id, rotulo, dica) {
+  function linha(id, rotulo, dica, ajuda) {
     const d = document.createElement('div'); d.className = 'linha';
     const l = document.createElement('label'); l.textContent = rotulo;
     if (dica) { const s = document.createElement('small'); s.textContent = ' ' + dica; l.append(s); }
+    if (ajuda) {
+      const a = document.createElement('span'); a.className = 'ajuda'; a.textContent = '?'; a.tabIndex = 0;
+      a.dataset.ajuda = ajuda; a.setAttribute('role', 'note'); a.setAttribute('aria-label', ajuda);
+      const posicionar = () => a.classList.toggle('abaixo', a.getBoundingClientRect().top < 200);
+      a.addEventListener('mouseenter', posicionar); a.addEventListener('focus', posicionar);
+      l.append(a);
+    }
     const i = document.createElement('input'); i.className = 'at'; i.readOnly = true; i.id = 'at-' + id;
     i.dataset.valor = '';
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Limpar';
@@ -141,8 +153,8 @@
   async function iniciar() {
     const r = await api.cfg.ler();
     estado = r.cfg; modos = r.modos; padrao = r.padrao;
-    linha('paleta', 'Abrir paleta', '(escolhe o modo)');
-    for (const m of modos) linha(m.id, m.label, '');
+    linha('paleta', 'Abrir paleta', '(escolhe o modo)', 'Abre a paleta de modos. Você escolhe o modo pela tecla indicada na paleta (ou clicando) e ele é aplicado ao texto selecionado.');
+    for (const m of modos) linha(m.id, m.label, '', m.desc);
     preencher(estado, r.iniciar);
   }
 
