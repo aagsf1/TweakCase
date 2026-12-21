@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.AlterCase
-PackageVersion: 0.4.3
+PackageVersion: 0.4.4
 PackageLocale: pt-BR
 Publisher: Ary S. Filho
 PackageName: AlterCase

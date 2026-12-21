@@ -9,17 +9,17 @@ Manifestos do AlterCase para o repositório comunitário [microsoft/winget-pkgs]
 2. No Windows, valide e teste o manifesto (na pasta do repositório):
    ```
    winget settings --enable LocalManifestFiles
-   winget validate --manifest winget\manifests\a\ArySFilho\AlterCase\0.4.3
-   winget install --manifest winget\manifests\a\ArySFilho\AlterCase\0.4.3
+   winget validate --manifest winget\manifests\a\ArySFilho\AlterCase\0.4.4
+   winget install --manifest winget\manifests\a\ArySFilho\AlterCase\0.4.4
    ```
 3. Confira o item `ProductCode: AlterCase` (chave de desinstalação criada pelo instalador em `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\AlterCase`) e o `PackageIdentifier` (`ArySFilho.AlterCase`; o nome do editor sai do usuário do GitHub, troque se preferir).
 
 ## Enviar o primeiro pacote
 Com o [`wingetcreate`](https://github.com/microsoft/winget-create) (`winget install wingetcreate`):
 ```
-wingetcreate submit winget\manifests\a\ArySFilho\AlterCase\0.4.3
+wingetcreate submit winget\manifests\a\ArySFilho\AlterCase\0.4.4
 ```
-ou, à mão: faça um *fork* de `microsoft/winget-pkgs`, copie a pasta `manifests/a/ArySFilho/AlterCase/0.4.3` e abra um *pull request* com o título `New package: ArySFilho.AlterCase version 0.4.3`. É preciso assinar o CLA da Microsoft quando o robô pedir.
+ou, à mão: faça um *fork* de `microsoft/winget-pkgs`, copie a pasta `manifests/a/ArySFilho/AlterCase/0.4.4` e abra um *pull request* com o título `New package: ArySFilho.AlterCase version 0.4.4`. É preciso assinar o CLA da Microsoft quando o robô pedir.
 
 ## Novas versões
 1. Suba a versão no `Cargo.toml` e publique (o fluxo gera a release `vX.Y.Z`).
