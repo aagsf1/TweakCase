@@ -26,6 +26,8 @@ const PONTE: &str = r#"
       ler: () => chamar('cfg:ler'),
       salvar: (cfg, iniciar) => chamar('cfg:salvar', { cfg, iniciar }),
       fechar: () => enviar({ t: 'cfg:fechar' }),
+      diag: () => chamar('diag:ler'),
+      testar: () => chamar('diag:testar'),
     },
   };
 })();

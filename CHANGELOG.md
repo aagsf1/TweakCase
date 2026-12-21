@@ -2,6 +2,9 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.4.5 (2026-12-21)
+- Diagnóstico dos atalhos: em Configurações, Sobre, uma tabela mostra se o Windows aceitou cada atalho (com o motivo, se recusou), o último atalho que chegou ao AlterCase e um botão para testar o registro de novo. O menu da bandeja mostra quantos atalhos estão ativos.
+
 ## 0.4.4 (2026-12-21)
 - O nome do autor (Ary S. Filho) passou a constar no instalador (editor em Aplicativos instalados e propriedades do arquivo), nas propriedades do executável e na seção "Sobre".
 

@@ -179,6 +179,7 @@ struct App {
     config_focada: bool,
     tray: Option<TrayIcon>,
     item_paleta: MenuItem,
+    item_atalhos: MenuItem,
     item_iniciar: CheckMenuItem,
 }
 
@@ -220,7 +221,9 @@ impl App {
 
     fn reativar_atalhos(&mut self) -> Vec<String> {
         let cfg = self.comum.cfg();
-        self.atalhos.registrar(&cfg)
+        let r = self.atalhos.registrar(&cfg);
+        self.item_atalhos.set_text(self.atalhos.resumo());
+        r
     }
 
     fn atualizar_menu(&self) {
@@ -327,6 +330,7 @@ impl App {
                     "padrao": Config::default(),
                     "iniciar": autostart::ativo(),
                     "modos": lista_modos(),
+                    "diag": self.atalhos.diagnostico(),
                     "sobre": { "versao": altercase::sobre::VERSAO, "data": altercase::sobre::DATA, "site": altercase::sobre::SITE, "autor": altercase::sobre::AUTOR },
                 });
                 if let Some(t) = &self.config {
@@ -356,6 +360,23 @@ impl App {
                 }
             }
             (Origem::Config, "cfg:fechar") => self.fechar_config(),
+            (Origem::Config, "diag:ler") => {
+                let resp = self.atalhos.diagnostico();
+                if let Some(t) = &self.config {
+                    responder(t, id, &resp);
+                }
+            }
+            (Origem::Config, "diag:testar") => {
+                // Tenta registrar de novo, de verdade; com a janela em foco os atalhos voltam a ficar suspensos.
+                let _ = self.reativar_atalhos();
+                if self.config_focada {
+                    self.atalhos.suspender();
+                }
+                let resp = self.atalhos.diagnostico();
+                if let Some(t) = &self.config {
+                    responder(t, id, &resp);
+                }
+            }
             (Origem::Config, "abrir") => {
                 if let Some(url) = v["url"].as_str() {
                     abrir_no_navegador(url);
@@ -437,11 +458,12 @@ pub fn executar() {
     }));
 
     let item_paleta = MenuItem::with_id("paleta", format!("Paleta: {}", bonito(&cfg.paleta)), false, None);
+    let item_atalhos = MenuItem::with_id("atalhos", "Atalhos: verificando…", false, None);
     let item_config = MenuItem::with_id("config", "Configurações…", true, None);
     let item_iniciar = CheckMenuItem::with_id("iniciar", "Iniciar com o sistema", true, autostart::ativo(), None);
     let item_sair = MenuItem::with_id("sair", "Sair", true, None);
     let menu = Menu::new();
-    let _ = menu.append_items(&[&item_paleta, &item_config, &PredefinedMenuItem::separator(), &item_iniciar, &item_sair]);
+    let _ = menu.append_items(&[&item_paleta, &item_atalhos, &item_config, &PredefinedMenuItem::separator(), &item_iniciar, &item_sair]);
     let mut tb = TrayIconBuilder::new().with_tooltip("AlterCase").with_menu(Box::new(menu));
     if let Some(i) = icone() {
         tb = tb.with_icon(i);
@@ -468,6 +490,7 @@ pub fn executar() {
         config_focada: false,
         tray,
         item_paleta,
+        item_atalhos,
         item_iniciar,
     };
     let falhas = app.reativar_atalhos();
@@ -481,7 +504,7 @@ pub fn executar() {
         match evento {
             Event::UserEvent(ev) => match ev {
                 Ev::Hotkey(id) => {
-                    if let Some(acao) = app.atalhos.acao(id) {
+                    if let Some(acao) = app.atalhos.disparou(id) {
                         iniciar_acao(app.comum.clone(), app.proxy.clone(), acao);
                     }
                 }
