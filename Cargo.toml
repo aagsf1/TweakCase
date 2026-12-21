@@ -1,6 +1,6 @@
 [package]
 name = "altercase"
-version = "0.4.2"
+version = "0.4.3"
 edition = "2021"
 description = "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global."
 license = "MIT"
@@ -39,6 +39,7 @@ windows = { version = "0.61", features = [
   "Win32_UI_WindowsAndMessaging",
   "Win32_System_Threading",
   "Win32_Security",
+  "Win32_UI_Shell",
 ] }
 
 [build-dependencies]

@@ -61,6 +61,7 @@ jobs:
         run: |
           $versao = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
           if ($versao -notmatch '^\d+\.\d+\.\d+$') { throw "versão '$versao' no Cargo.toml deve ser X.Y.Z (só números)" }
+          if (-not (Select-String -Path CHANGELOG.md -Pattern ("^## " + [regex]::Escape($versao) + " \(\d{4}-\d{2}-\d{2}\)"))) { throw "CHANGELOG.md precisa ter a entrada '## $versao (AAAA-MM-DD)'" }
           New-Item -ItemType Directory -Force dist | Out-Null
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 `
             "/DEXE=$PWD\target\release\altercase.exe" `

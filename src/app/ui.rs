@@ -20,6 +20,7 @@ const PONTE: &str = r#"
     modos: () => chamar('modos'),
     escolher: (modo) => enviar({ t: 'escolher', modo }),
     fechar: () => enviar({ t: 'fechar' }),
+    abrir: (url) => enviar({ t: 'abrir', url }),
     aoSelecionar: (fn) => { selCb = fn; },
     cfg: {
       ler: () => chamar('cfg:ler'),

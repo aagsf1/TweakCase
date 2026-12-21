@@ -26,7 +26,8 @@ use ui::{Origem, Tela};
 use windows::core::w;
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, POINT};
 use windows::Win32::System::Threading::CreateMutexW;
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, MB_ICONINFORMATION, MB_OK};
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, MB_ICONINFORMATION, MB_OK, SW_SHOWNORMAL};
 
 enum Ev {
     Hotkey(u32),
@@ -326,6 +327,7 @@ impl App {
                     "padrao": Config::default(),
                     "iniciar": autostart::ativo(),
                     "modos": lista_modos(),
+                    "sobre": { "versao": altercase::sobre::VERSAO, "data": altercase::sobre::DATA, "site": altercase::sobre::SITE },
                 });
                 if let Some(t) = &self.config {
                     responder(t, id, &resp);
@@ -354,6 +356,11 @@ impl App {
                 }
             }
             (Origem::Config, "cfg:fechar") => self.fechar_config(),
+            (Origem::Config, "abrir") => {
+                if let Some(url) = v["url"].as_str() {
+                    abrir_no_navegador(url);
+                }
+            }
             _ => {}
         }
     }
@@ -522,4 +529,15 @@ pub fn executar() {
             _ => {}
         }
     });
+}
+
+/// Abre um endereço do projeto no navegador padrão. Endereços fora do repositório são ignorados.
+fn abrir_no_navegador(url: &str) {
+    if !altercase::sobre::url_permitida(url) {
+        return;
+    }
+    let url = windows::core::HSTRING::from(url);
+    unsafe {
+        ShellExecuteW(None, w!("open"), &url, None, None, SW_SHOWNORMAL);
+    }
 }
