@@ -35,7 +35,15 @@ VIAddVersionKey /LANG=1046 "LegalCopyright" "MIT License"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
+; Encerra o AlterCase se estiver aberto (senão o Windows não deixa sobrescrever ou apagar o .exe).
+!macro EncerrarAlterCase
+  nsExec::Exec 'taskkill /F /IM altercase.exe'
+  Pop $R9
+  Sleep 800
+!macroend
+
 Section "AlterCase" SecPrincipal
+  !insertmacro EncerrarAlterCase
   ; O AlterCase usa o WebView2 (já vem no Windows 11 e na maioria dos Windows 10).
   ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${If} $0 == ""
@@ -65,6 +73,7 @@ Section "AlterCase" SecPrincipal
 SectionEnd
 
 Section "Uninstall"
+  !insertmacro EncerrarAlterCase
   Delete "$INSTDIR\altercase.exe"
   Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\LICENCAS-TERCEIROS.txt"
