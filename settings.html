@@ -142,7 +142,7 @@
     const r = await api.cfg.ler();
     estado = r.cfg; modos = r.modos; padrao = r.padrao;
     linha('paleta', 'Abrir paleta', '(escolhe o modo)');
-    for (const m of modos) linha(m.id, m.label, m.key ? `(tecla ${m.key} na paleta)` : '');
+    for (const m of modos) linha(m.id, m.label, '');
     preencher(estado, r.iniciar);
   }
 
