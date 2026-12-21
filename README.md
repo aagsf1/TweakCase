@@ -22,7 +22,6 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 | U / L | MAIÚSCULAS / minúsculas |
 | T | Título (preposições do português ficam minúsculas) |
 | S | Sentença |
-| E | Título APA (inglês: palavras de até 3 letras como "the", "of", "to" ficam minúsculas; artigos, preposições e conjunções do português, como "de", "para", "no", "e", "o", também, exceto no início da frase) |
 | I / A | iNVERTER / aLtErNaDa |
 | C / P / N / K / O | camelCase / PascalCase / snake_case / kebab-case / CONSTANT_CASE |
 | X | Remover acentos |
@@ -33,7 +32,7 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 
 ## Formatação
 Se o programa de origem copia texto formatado (Word, Gmail, navegadores), o AlterCase preserva negrito, links e demais
-marcações nos modos que mantêm o tamanho do texto (maiúsculas, minúsculas, Título, Sentença, APA, inverter, alternar,
+marcações nos modos que mantêm o tamanho do texto (maiúsculas, minúsculas, Título, Sentença, inverter, alternar,
 remover acentos, sobrescrito/subscrito). Nos demais modos e quando a conversão mudaria o tamanho do texto
 (por exemplo "ß" → "SS"), cola-se só texto.
 

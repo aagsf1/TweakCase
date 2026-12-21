@@ -82,7 +82,7 @@ fn siglas_sao_mantidas_em_titulo_e_sentenca_quando_ha_minusculas() {
 }
 
 #[test]
-fn palavras_proprias_valem_em_titulo_sentenca_apa_e_respeitam_fronteiras() {
+fn palavras_proprias_valem_em_titulo_e_sentenca_e_respeitam_fronteiras() {
     let o = palavras(&["FedEx", "TRT-16", "PJe"]);
     assert_eq!(co("envio pela fedex no trt-16", "title", &o), "Envio pela FedEx no TRT-16");
     assert_eq!(co("o pje é usado. fedexa não muda", "sentence", &o), "O PJe é usado. Fedexa não muda");
@@ -90,18 +90,18 @@ fn palavras_proprias_valem_em_titulo_sentenca_apa_e_respeitam_fronteiras() {
 }
 
 #[test]
-fn apa_mantem_minusculas_palavras_pequenas_do_portugues() {
-    assert_eq!(c("manual de uso para o programa no trabalho", "apa"), "Manual de Uso para o Programa no Trabalho");
-    assert_eq!(c("a casa e o jardim", "apa"), "A Casa e o Jardim");
-    assert_eq!(c("DE PARA NO", "apa"), "De para no");
-    assert_eq!(c("introdução: o início. a seguir, de novo", "apa"), "Introdução: O Início. A Seguir, de Novo");
+fn titulo_mantem_minusculas_palavras_pequenas_do_portugues() {
+    assert_eq!(c("manual de uso para o programa no trabalho", "title"), "Manual de Uso para o Programa no Trabalho");
+    assert_eq!(c("a casa e o jardim", "title"), "A Casa e o Jardim");
+    assert_eq!(c("DE PARA NO", "title"), "De para no");
+    assert_eq!(c("introdução: o início. a seguir, de novo", "title"), "Introdução: O Início. A Seguir, de Novo");
 }
 
 #[test]
-fn titulo_apa() {
-    assert_eq!(c("the art of war and peace: a study in contrasts", "apa"), "The Art of War and Peace: A Study in Contrasts");
-    assert_eq!(c("how to be self-aware with others", "apa"), "How to Be Self-Aware With Others");
-    assert_eq!(c("what is it for", "apa"), "What Is It For");
+fn titulo_com_palavras_pequenas_do_ingles() {
+    assert_eq!(c("the art of war and peace: a study in contrasts", "title"), "The Art of War and Peace: A Study in Contrasts");
+    assert_eq!(c("how to be self-aware with others", "title"), "How to Be Self-Aware With Others");
+    assert_eq!(c("what is it for", "title"), "What Is It For");
 }
 
 #[test]

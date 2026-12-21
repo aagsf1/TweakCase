@@ -2,6 +2,9 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.4.6 (2026-12-21)
+- O modo "Título APA (inglês)" (tecla E) foi removido: o modo "Título" passou a fazer o que o APA fazia. Agora ele capitaliza o início de cada frase (depois de ponto, dois-pontos, ! ou ?) e deixa em minúsculas também as palavras pequenas do inglês (the, of, to…), além das do português. Quem tinha atalho direto salvo para o APA precisa configurá-lo no Título; o arquivo de configuração antigo continua sendo lido normalmente.
+
 ## 0.4.5 (2026-12-21)
 - Diagnóstico dos atalhos: em Configurações, Sobre, uma tabela mostra se o Windows aceitou cada atalho (com o motivo, se recusou), o último atalho que chegou ao AlterCase e um botão para testar o registro de novo. O menu da bandeja mostra quantos atalhos estão ativos.
 

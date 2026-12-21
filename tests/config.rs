@@ -64,3 +64,11 @@ fn serializa_com_os_nomes_do_config_json() {
         assert!(v.get(k).is_some(), "{k}");
     }
 }
+
+#[test]
+fn config_antiga_com_o_modo_apa_removido_continua_valida() {
+    let cfg = normalizar(&json!({ "diretos": { "apa": "CommandOrControl+Alt+E", "title": "CommandOrControl+Alt+T" } }));
+    assert!(!cfg.diretos.contains_key("apa"));
+    assert_eq!(cfg.diretos.get("title").cloned().flatten().as_deref(), Some("CommandOrControl+Alt+T"));
+    assert!(validar(&cfg).is_empty());
+}

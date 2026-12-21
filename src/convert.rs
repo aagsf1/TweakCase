@@ -5,15 +5,14 @@ use std::sync::LazyLock;
 use unicode_general_category::{get_general_category as gc, GeneralCategory as G};
 use unicode_normalization::UnicodeNormalization;
 
-/// Palavras que ficam em minúscula no modo Título (português), exceto no início.
+/// Palavras do português que ficam em minúscula no modo Título, exceto no início da frase.
 const PEQUENAS: &[&str] = &[
     "a", "o", "as", "os", "um", "uma", "ao", "aos", "à", "às", "de", "da", "do", "das", "dos", "em", "na", "no",
     "nas", "nos", "e", "ou", "para", "pra", "por", "pelo", "pela", "com", "sem", "sob", "sobre",
 ];
 
-/// APA (inglês): artigos, conjunções e preposições de até 3 letras ficam minúsculos.
-/// As palavras de `PEQUENAS` (português) também ficam minúsculas, para títulos que misturam os idiomas.
-const APA_MENORES: &[&str] = &[
+/// Inglês: artigos, conjunções e preposições curtas ficam minúsculos no Título (junto com `PEQUENAS`).
+const INGLES_MENORES: &[&str] = &[
     "a", "an", "the", "and", "but", "or", "for", "nor", "as", "at", "by", "in", "of", "off", "on", "per", "to",
     "up", "via",
 ];
@@ -21,11 +20,11 @@ const APA_MENORES: &[&str] = &[
 /// Opções que influenciam algumas conversões.
 #[derive(Debug, Clone)]
 pub struct Opcoes {
-    /// Mantém SIGLAS (palavras todas em maiúsculas) em Título/Sentença/APA.
+    /// Mantém SIGLAS (palavras todas em maiúsculas) em Título/Sentença.
     pub siglas: bool,
     /// Palavras com capitalização própria (FedEx, TRT-16...).
     pub palavras: Vec<String>,
-    /// Corrige a pontuação junto com Título/Sentença/APA.
+    /// Corrige a pontuação junto com Título/Sentença.
     pub pontuacao: bool,
 }
 
@@ -53,7 +52,7 @@ fn rx(p: &str) -> Regex {
 static WORD: LazyLock<Regex> = LazyLock::new(|| rx(r"\p{L}[\p{L}\p{M}'’]*"));
 static SENTENCA: LazyLock<Regex> = LazyLock::new(|| rx(r"(^|[.!?…]\s+|\n\s*)(\p{L})"));
 static ULTIMA: LazyLock<Regex> = LazyLock::new(|| rx(r"(\p{L}[\p{L}\p{M}'’]*)([^\p{L}]*)$"));
-static APA_PRE: LazyLock<Regex> = LazyLock::new(|| rx(r"[:.?!—–]\s*$"));
+static INICIO_FRASE: LazyLock<Regex> = LazyLock::new(|| rx(r"[:.?!—–]\s*$"));
 static ESP_FIM: LazyLock<Regex> =
     LazyLock::new(|| rx(r"[ \t\u00a0]+(?=\r|\n|\u2028|\u2029|\z)"));
 static ESP_MEIO: LazyLock<Regex> = LazyLock::new(|| rx(r"(?<=\S)[ \t\u00a0]{2,}(?=\S)"));
@@ -124,23 +123,6 @@ fn palavras(t: &str) -> Vec<String> {
 fn titulo(t: &str, o: &Opcoes) -> String {
     let manter = manter_siglas(t, o);
     let mut primeira = true;
-    WORD.replace_all(t, |c: &Captures| {
-        let w = &c[0];
-        let r = if manter && eh_sigla(w) {
-            w.to_string()
-        } else {
-            let l = low(w);
-            if !primeira && contem(PEQUENAS, &l) { l } else { cap(&l) }
-        };
-        primeira = false;
-        r
-    })
-    .into_owned()
-}
-
-fn apa(t: &str, o: &Opcoes) -> String {
-    let manter = manter_siglas(t, o);
-    let mut primeira = true;
     let r = WORD
         .replace_all(t, |c: &Captures| {
             let m = c.get(0).unwrap();
@@ -156,9 +138,9 @@ fn apa(t: &str, o: &Opcoes) -> String {
                 let v: Vec<char> = antes.chars().rev().take(4).collect();
                 v.into_iter().rev().collect()
             };
-            let forca = primeira || apos_hifen || APA_PRE.is_match(&ultimos).unwrap_or(false);
+            let forca = primeira || apos_hifen || INICIO_FRASE.is_match(&ultimos).unwrap_or(false);
             primeira = false;
-            if !forca && (contem(APA_MENORES, &l) || contem(PEQUENAS, &l)) { l } else { cap(&l) }
+            if !forca && (contem(INGLES_MENORES, &l) || contem(PEQUENAS, &l)) { l } else { cap(&l) }
         })
         .into_owned();
     // A última palavra também é capitalizada.
@@ -167,7 +149,7 @@ fn apa(t: &str, o: &Opcoes) -> String {
             let w = &c[1];
             let l = low(w);
             // Em português, preposição/artigo no fim continua minúsculo (a regra da última palavra é do inglês).
-            let so_pt = contem(PEQUENAS, &l) && !contem(APA_MENORES, &l);
+            let so_pt = contem(PEQUENAS, &l) && !contem(INGLES_MENORES, &l);
             let nova = if (manter && eh_sigla(w)) || so_pt {
                 w.to_string()
             } else {
@@ -188,7 +170,7 @@ fn sentenca(t: &str, o: &Opcoes) -> String {
     SENTENCA.replace_all(&baixo, |c: &Captures| format!("{}{}", &c[1], up(&c[2]))).into_owned()
 }
 
-/// Palavras com capitalização própria (FedEx, TRT-16...). Usadas em Título/Sentença/APA.
+/// Palavras com capitalização própria (FedEx, TRT-16...). Usadas em Título/Sentença.
 fn aplicar_palavras(t: &str, lista: &[String]) -> String {
     let mut ps: Vec<&str> = lista.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
     if ps.is_empty() {
@@ -300,9 +282,8 @@ macro_rules! modo {
 pub static MODOS: &[Modo] = &[
     modo!("upper", 'U', "MAIÚSCULAS", "Converte todo o texto selecionado para MAIÚSCULAS. Ex.: casa nova → CASA NOVA.", |t, _| up(t)),
     modo!("lower", 'L', "minúsculas", "Converte todo o texto selecionado para minúsculas. Ex.: CASA NOVA → casa nova.", |t, _| low(t)),
-    modo!("title", 'T', "Título", "Primeira letra de cada palavra em maiúscula. Artigos, preposições e conjunções do português (de, da, para, e…) ficam em minúsculas, exceto no início. Ex.: manual de uso → Manual de Uso.", titulo),
+    modo!("title", 'T', "Título", "Primeira letra de cada palavra em maiúscula. Artigos, preposições e conjunções do português (de, da, para, no, e, o…) e do inglês (the, of, to…) ficam em minúsculas, exceto no início da frase (depois de ponto, dois-pontos, ! ou ?). Ex.: manual de uso para o programa → Manual de Uso para o Programa.", titulo),
     modo!("sentence", 'S', "Sentença", "Só a primeira letra de cada frase fica em maiúscula; o resto vai para minúsculas. Ex.: ISTO É UM TESTE. OUTRA FRASE. → Isto é um teste. Outra frase.", sentenca),
-    modo!("apa", 'E', "Título APA (inglês)", "Título no padrão APA: palavras pequenas do inglês (the, of, to…) e do português (de, para, no, e, o…) ficam em minúsculas, exceto no início da frase. Ex.: the art of war → The Art of War.", apa),
     modo!("invert", 'I', "iNVERTER", "Inverte a caixa de cada letra. Ex.: Casa Nova → cASA nOVA.", |t, _| inverter(t)),
     modo!("alternate", 'A', "aLtErNaDa", "Alterna minúscula e maiúscula, letra a letra. Ex.: casa nova → cAsA nOvA.", |t, _| alternar(t)),
     modo!("camel", 'C', "camelCase", "Junta as palavras sem separador; a primeira em minúscula e as demais com inicial maiúscula. Ex.: meu texto aqui → meuTextoAqui.", |t, _| {
@@ -325,7 +306,7 @@ pub fn modo(id: &str) -> Option<&'static Modo> {
     MODOS.iter().find(|m| m.id == id)
 }
 
-const COM_PALAVRAS: &[&str] = &["title", "sentence", "apa"];
+const COM_PALAVRAS: &[&str] = &["title", "sentence"];
 
 /// Converte `texto` pelo modo `modo_id`.
 pub fn convert(texto: &str, modo_id: &str, o: &Opcoes) -> Result<String, String> {
