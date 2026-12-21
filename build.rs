@@ -30,7 +30,8 @@ fn main() {
             .set("FileDescription", "AlterCase - conversor de maiúsculas e minúsculas")
             .set("InternalName", "altercase")
             .set("OriginalFilename", "altercase.exe")
-            .set("LegalCopyright", "MIT License");
+            .set("CompanyName", "Ary S. Filho")
+            .set("LegalCopyright", "Copyright (c) 2026 Ary S. Filho. Licença MIT.");
         if let Err(e) = res.compile() {
             panic!("falha ao embutir recursos do Windows: {e}");
         }

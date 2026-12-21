@@ -2,6 +2,9 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.4.4 (2026-12-21)
+- O nome do autor (Ary S. Filho) passou a constar no instalador (editor em Aplicativos instalados e propriedades do arquivo), nas propriedades do executável e na seção "Sobre".
+
 ## 0.4.3 (2026-12-21)
 - Configurações: nova seção "Sobre", com versão, data da versão, licença e links (projeto, versões, privacidade, segurança, licenças de terceiros).
 

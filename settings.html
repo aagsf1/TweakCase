@@ -76,7 +76,8 @@
     <dl class="info">
       <dt>Versão</dt><dd id="sobre-v">—</dd>
       <dt>Data da versão</dt><dd id="sobre-d">—</dd>
-      <dt>Licença</dt><dd>MIT, software livre e sem garantias</dd>
+      <dt>Autor</dt><dd id="sobre-a">—</dd>
+      <dt>Licença</dt><dd id="sobre-l">MIT, software livre e sem garantias</dd>
       <dt>Configuração</dt><dd>%APPDATA%\AlterCase\config.json</dd>
     </dl>
     <div class="links">
@@ -187,6 +188,8 @@
     document.getElementById('sobre-versao').textContent = so.versao ? 'versão ' + so.versao : '';
     document.getElementById('sobre-v').textContent = so.versao || '—';
     document.getElementById('sobre-d').textContent = dataBr(so.data);
+    document.getElementById('sobre-a').textContent = so.autor || '—';
+    if (so.autor) document.getElementById('sobre-l').textContent = 'MIT, software livre e sem garantias. Copyright © 2026 ' + so.autor;
     for (const a of document.querySelectorAll('.links a')) {
       a.addEventListener('click', (e) => { e.preventDefault(); api.abrir((so.site || '') + a.dataset.url); });
     }

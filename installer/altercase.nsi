@@ -1,10 +1,10 @@
 ; Instalador do AlterCase (NSIS). Instala só para o usuário atual: não exige administrador.
-; Uso: makensis -DEXE=caminho\altercase.exe -DICONE=caminho\icon.ico -DVERSAO=0.4.3 -DSAIDA=caminho\Setup.exe altercase.nsi
+; Uso: makensis -DEXE=caminho\altercase.exe -DICONE=caminho\icon.ico -DVERSAO=0.4.4 -DSAIDA=caminho\Setup.exe altercase.nsi
 Unicode true
 SetCompressor /SOLID lzma
 
 !ifndef VERSAO
-  !define VERSAO "0.4.3"
+  !define VERSAO "0.4.4"
 !endif
 !define NOME "AlterCase"
 
@@ -18,7 +18,8 @@ VIProductVersion "${VERSAO}.0"
 VIAddVersionKey /LANG=1046 "ProductName" "${NOME}"
 VIAddVersionKey /LANG=1046 "FileDescription" "Instalador do ${NOME}"
 VIAddVersionKey /LANG=1046 "FileVersion" "${VERSAO}"
-VIAddVersionKey /LANG=1046 "LegalCopyright" "MIT License"
+VIAddVersionKey /LANG=1046 "CompanyName" "Ary S. Filho"
+VIAddVersionKey /LANG=1046 "LegalCopyright" "Copyright (c) 2026 Ary S. Filho. Licença MIT."
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -65,7 +66,7 @@ Section "AlterCase" SecPrincipal
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayName" "${NOME}"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayVersion" "${VERSAO}"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayIcon" "$INSTDIR\altercase.exe"
-  WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "Publisher" "AlterCase"
+  WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "Publisher" "Ary S. Filho"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
   WriteRegDWORD HKCU "${CHAVE_DESINSTALAR}" "NoModify" 1

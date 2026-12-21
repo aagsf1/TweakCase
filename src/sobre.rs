@@ -4,6 +4,8 @@
 pub const VERSAO: &str = env!("CARGO_PKG_VERSION");
 /// Data da versão, lida do `CHANGELOG.md` na compilação (AAAA-MM-DD).
 pub const DATA: &str = env!("ALTERCASE_DATA");
+/// Autor e titular dos direitos (o mesmo do arquivo LICENSE).
+pub const AUTOR: &str = "Ary S. Filho";
 /// Página do projeto.
 pub const SITE: &str = "https://github.com/aagsf1/altercase";
 

@@ -327,7 +327,7 @@ impl App {
                     "padrao": Config::default(),
                     "iniciar": autostart::ativo(),
                     "modos": lista_modos(),
-                    "sobre": { "versao": altercase::sobre::VERSAO, "data": altercase::sobre::DATA, "site": altercase::sobre::SITE },
+                    "sobre": { "versao": altercase::sobre::VERSAO, "data": altercase::sobre::DATA, "site": altercase::sobre::SITE, "autor": altercase::sobre::AUTOR },
                 });
                 if let Some(t) = &self.config {
                     responder(t, id, &resp);
