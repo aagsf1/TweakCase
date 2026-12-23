@@ -1,6 +1,6 @@
 # Manifestos do Winget
 
-> **Nome novo:** a partir da versão 0.5.0 o programa se chama TweakCase (identificador `ArySFilho.TweakCase`). Os manifestos abaixo são do AlterCase 0.4.7, ainda válidos para essa release. Para o TweakCase, copie esta estrutura para `winget/manifests/a/ArySFilho/TweakCase/0.5.0/` depois que a release `v0.5.0` existir, trocando nome, identificador, URL, `InstallerSha256` e a chave `ProductCode` (`TweakCase`).
+> **Nome novo:** a partir da versão 0.5.0 o programa se chama TweakCase (identificador `ArySFilho.TweakCase`). Os manifestos do TweakCase 0.5.0 estão em `winget/manifests/a/ArySFilho/TweakCase/0.5.0/` (esquema 1.28.0, validados pelos esquemas JSON; validação pelo cliente Winget e teste no Windows pendentes). Os comandos abaixo descrevem o AlterCase 0.4.7: para o TweakCase, troque `AlterCase` por `TweakCase`, `0.4.7` por `0.5.0` e `altercase` por `tweakcase` nos caminhos, nas URLs e na chave de desinstalação (`TweakCase`).
 
 Os manifestos do AlterCase para o repositório comunitário [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) usam o esquema 1.28.0. A proposta de publicação é a versão 0.4.7, em `winget/manifests/a/ArySFilho/AlterCase/0.4.7/`.
 
