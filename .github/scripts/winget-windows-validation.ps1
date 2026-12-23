@@ -76,19 +76,39 @@ function Invoke-InteractiveInstallerButtons {
 
 $command = Get-Command winget.exe -ErrorAction SilentlyContinue
 $version = if ($command) { (& $command.Source --version 2>$null | Out-String).Trim() }
-if (-not $version -or $LASTEXITCODE -ne 0 -or $version -notmatch 'v(\d+\.\d+\.\d+)' -or
-    ([version]$Matches[1] -lt [version]'1.28.0')) {
-    Install-PackageProvider -Name NuGet -Force | Out-Null
-    Install-Module -Name Microsoft.WinGet.Client -Scope CurrentUser -Force -Repository PSGallery
-    Import-Module Microsoft.WinGet.Client
-    Repair-WinGetPackageManager -AllUsers
+$currentVersion = [regex]::Match([string]$version, '\d+\.\d+\.\d+').Value
+Write-Host "WinGet inicial: $(if ($version) { $version } else { 'ausente' })"
+if (-not $currentVersion -or ([version]$currentVersion -lt [version]'1.28.0')) {
+    $source = 'https://github.com/microsoft/winget-cli/releases/download/v1.30.320'
+    $assets = @{
+        'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle' = 'B2E5161A4E767B18965712A709DDB1B9C01E277A315DEB0E125637FA2E627A3C'
+        'DesktopAppInstaller_Dependencies.zip' = '30201A7A84D2204EC2F22729794F86F726CDE5C6F33437D1E54A2BC113B500A0'
+    }
+    foreach ($asset in $assets.Keys) {
+        $destination = Join-Path $root $asset
+        Write-Host "Baixando $asset"
+        Invoke-WebRequest -Uri "$source/$asset" -OutFile $destination -MaximumRetryCount 2 -RetryIntervalSec 5
+        if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $assets[$asset]) {
+            throw "SHA-256 divergente: $asset"
+        }
+    }
+    $dependencies = Join-Path $root 'dependencies'
+    Expand-Archive -LiteralPath (Join-Path $root 'DesktopAppInstaller_Dependencies.zip') -DestinationPath $dependencies
+    $architecture = Join-Path $dependencies 'x64'
+    $packages = @(Get-ChildItem -LiteralPath $architecture -Recurse -File |
+        Where-Object { $_.Extension -in '.appx', '.msix' } |
+        ForEach-Object FullName)
+    if ($packages.Count -eq 0) { throw 'O arquivo oficial não contém dependências x64.' }
+    $installer = Join-Path $root 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
+    Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
+    Write-Host "Instalando o App Installer oficial com $($packages.Count) dependências x64."
+    Add-AppxPackage -Path $installer -DependencyPath $packages
+    $appInstaller = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+    if (-not $appInstaller) { throw 'Microsoft Desktop App Installer não está registrado.' }
+    $script:winGetPath = Join-Path $appInstaller.InstallLocation 'winget.exe'
 }
-$command = Get-Command winget.exe -ErrorAction SilentlyContinue
-if ($command) { $script:winGetPath = $command.Source }
 else {
-    $package = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
-    if (-not $package) { throw 'Microsoft Desktop App Installer não está registrado.' }
-    $script:winGetPath = Join-Path $package.InstallLocation 'winget.exe'
+    $script:winGetPath = $command.Source
 }
 Write-Host "Cenário: $case; Windows: $([Environment]::OSVersion.Version); arquitetura: $env:PROCESSOR_ARCHITECTURE"
 Invoke-WinGet -Arguments @('--version')
@@ -155,6 +175,17 @@ $binary = Join-Path $metadata.InstallLocation 'altercase.exe'
 $binaryVersion = (Get-Item -LiteralPath $binary).VersionInfo.ProductVersion
 if ($binaryVersion -notmatch '^0\.4\.7(?:\.0)?$') { throw "Versão do executável divergente: $binaryVersion." }
 Write-Host "Instalado no HKCU: $($metadata.DisplayName) $($metadata.DisplayVersion); editor $($metadata.Publisher); binário $binaryVersion."
+if ($case -eq 'silent') {
+    $program = Start-Process -FilePath $binary -PassThru
+    try {
+        Start-Sleep -Seconds 4
+        if ($program.HasExited) { throw "O AlterCase encerrou logo após iniciar: $($program.ExitCode)." }
+        Write-Host 'O executável instalado iniciou e permaneceu em execução.'
+    }
+    finally {
+        if (-not $program.HasExited) { Stop-Process -Id $program.Id }
+    }
+}
 Invoke-WinGet -Arguments @('uninstall', '--name', 'AlterCase', '--exact', '--silent', '--disable-interactivity')
 if ((Test-Path -LiteralPath $registryPath) -or (Test-Path -LiteralPath $binary)) {
     throw 'A desinstalação deixou o executável ou a chave de desinstalação.'
