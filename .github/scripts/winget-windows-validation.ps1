@@ -95,17 +95,24 @@ if (-not $currentVersion -or ([version]$currentVersion -lt [version]'1.28.0')) {
     $dependencies = Join-Path $root 'dependencies'
     Expand-Archive -LiteralPath (Join-Path $root 'DesktopAppInstaller_Dependencies.zip') -DestinationPath $dependencies
     $architecture = Join-Path $dependencies 'x64'
-    $packages = @(Get-ChildItem -LiteralPath $architecture -Recurse -File |
-        Where-Object { $_.Extension -in '.appx', '.msix' } |
-        ForEach-Object FullName)
-    if ($packages.Count -eq 0) { throw 'O arquivo oficial não contém dependências x64.' }
-    $installer = Join-Path $root 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
-    Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
-    Write-Host "Instalando o App Installer oficial com $($packages.Count) dependências x64."
-    Add-AppxPackage -Path $installer -DependencyPath $packages
-    $appInstaller = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
-    if (-not $appInstaller) { throw 'Microsoft Desktop App Installer não está registrado.' }
-    $script:winGetPath = Join-Path $appInstaller.InstallLocation 'winget.exe'
+    $env:ALTERCASE_WINGET_FRAMEWORK_PATH = $architecture
+    $env:ALTERCASE_WINGET_APPINSTALLER_PATH = Join-Path $root 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
+    $registerAppInstaller = {
+        $ErrorActionPreference = 'Stop'
+        Import-Module Appx
+        [string[]]$packages = @(Get-ChildItem -LiteralPath $env:ALTERCASE_WINGET_FRAMEWORK_PATH -Recurse -File |
+            Where-Object { $_.Extension -in '.appx', '.msix' } |
+            ForEach-Object FullName)
+        if ($packages.Count -eq 0) { throw 'O arquivo oficial não contém dependências x64.' }
+        Write-Host "Instalando o App Installer oficial com $($packages.Count) dependências x64."
+        Add-AppxPackage -Path $env:ALTERCASE_WINGET_APPINSTALLER_PATH -DependencyPath $packages
+        $appInstaller = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+        if (-not $appInstaller) { throw 'Microsoft Desktop App Installer não está registrado.' }
+        Write-Output (Join-Path $appInstaller.InstallLocation 'winget.exe')
+    }
+    $registeredPath = @(& powershell.exe -NoProfile -NonInteractive -Command $registerAppInstaller)
+    if ($LASTEXITCODE -ne 0 -or $registeredPath.Count -ne 1) { throw 'Falha ao registrar o App Installer oficial.' }
+    $script:winGetPath = $registeredPath[0]
 }
 else {
     $script:winGetPath = $command.Source
