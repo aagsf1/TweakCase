@@ -108,11 +108,14 @@ if (-not $currentVersion -or ([version]$currentVersion -lt [version]'1.28.0')) {
         Add-AppxPackage -Path $env:ALTERCASE_WINGET_APPINSTALLER_PATH -DependencyPath $packages
         $appInstaller = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
         if (-not $appInstaller) { throw 'Microsoft Desktop App Installer não está registrado.' }
-        Write-Output (Join-Path $appInstaller.InstallLocation 'winget.exe')
+        $path = Join-Path $appInstaller.InstallLocation 'winget.exe'
+        [System.IO.File]::WriteAllText($env:ALTERCASE_WINGET_CLI_PATH_FILE, $path)
     }
-    $registeredPath = @(& powershell.exe -NoProfile -NonInteractive -Command $registerAppInstaller)
-    if ($LASTEXITCODE -ne 0 -or $registeredPath.Count -ne 1) { throw 'Falha ao registrar o App Installer oficial.' }
-    $script:winGetPath = $registeredPath[0]
+    $env:ALTERCASE_WINGET_CLI_PATH_FILE = Join-Path $root 'winget-path.txt'
+    & powershell.exe -NoProfile -NonInteractive -Command $registerAppInstaller
+    if ($LASTEXITCODE -ne 0) { throw 'Falha ao registrar o App Installer oficial.' }
+    $script:winGetPath = (Get-Content -LiteralPath $env:ALTERCASE_WINGET_CLI_PATH_FILE -Raw).Trim()
+    if (-not (Test-Path -LiteralPath $script:winGetPath)) { throw 'O WinGet registrado não foi encontrado.' }
 }
 else {
     $script:winGetPath = $command.Source
