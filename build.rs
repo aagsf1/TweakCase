@@ -19,17 +19,17 @@ fn data_da_versao() -> String {
 fn main() {
     println!("cargo:rerun-if-changed=CHANGELOG.md");
     println!("cargo:rerun-if-changed=Cargo.toml");
-    println!("cargo:rustc-env=ALTERCASE_DATA={}", data_da_versao());
+    println!("cargo:rustc-env=TWEAKCASE_DATA={}", data_da_versao());
     println!("cargo:rerun-if-changed=assets/icon.ico");
-    println!("cargo:rerun-if-changed=assets/altercase.manifest");
+    println!("cargo:rerun-if-changed=assets/tweakcase.manifest");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("assets/icon.ico")
-            .set_manifest_file("assets/altercase.manifest")
-            .set("ProductName", "AlterCase")
-            .set("FileDescription", "AlterCase - conversor de maiúsculas e minúsculas")
-            .set("InternalName", "altercase")
-            .set("OriginalFilename", "altercase.exe")
+            .set_manifest_file("assets/tweakcase.manifest")
+            .set("ProductName", "TweakCase")
+            .set("FileDescription", "TweakCase - conversor de maiúsculas e minúsculas")
+            .set("InternalName", "tweakcase")
+            .set("OriginalFilename", "tweakcase.exe")
             .set("CompanyName", "Ary S. Filho")
             .set("LegalCopyright", "Copyright (c) 2026 Ary S. Filho. Licença MIT.");
         if let Err(e) = res.compile() {

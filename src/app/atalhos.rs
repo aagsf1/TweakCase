@@ -1,5 +1,5 @@
 //! Atalhos globais (RegisterHotKey, via crate global-hotkey).
-use altercase::config::{analisar_atalho, Atalho, Config};
+use tweakcase::config::{analisar_atalho, Atalho, Config};
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::GlobalHotKeyManager;
 use serde::Serialize;
@@ -80,7 +80,7 @@ pub struct Estado {
     pub motivo: String,
 }
 
-/// Último atalho que o Windows entregou ao AlterCase.
+/// Último atalho que o Windows entregou ao TweakCase.
 #[derive(Clone, Debug)]
 struct Disparo {
     id: String,
@@ -103,7 +103,7 @@ impl Atalhos {
         Ok(Atalhos { gerente, ativos: Vec::new(), mapa: HashMap::new(), estado: Vec::new(), suspenso: false, ultimo: None })
     }
 
-    /// Ação de um atalho que o Windows entregou ao AlterCase; guarda o momento para o diagnóstico.
+    /// Ação de um atalho que o Windows entregou ao TweakCase; guarda o momento para o diagnóstico.
     pub fn disparou(&mut self, id: u32) -> Option<Acao> {
         let (acao, ident, atalho) = self.mapa.get(&id).cloned()?;
         let epoch_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);

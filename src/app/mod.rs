@@ -7,8 +7,8 @@ mod keys;
 mod toast;
 mod ui;
 
-use altercase::config::{self, Config};
-use altercase::convert::{self, MODOS};
+use tweakcase::config::{self, Config};
+use tweakcase::convert::{self, MODOS};
 use atalhos::{Acao, Atalhos};
 use global_hotkey::{GlobalHotKeyEvent, HotKeyState};
 use serde_json::{json, Value};
@@ -65,15 +65,33 @@ impl Comum {
 
 // ---- Arquivos ---------------------------------------------------------------------------------
 fn arquivo_config() -> PathBuf {
+    dirs::config_dir().unwrap_or_else(std::env::temp_dir).join("TweakCase").join("config.json")
+}
+
+/// Configuração da versão anterior do programa (quando se chamava AlterCase).
+fn arquivo_config_antigo() -> PathBuf {
     dirs::config_dir().unwrap_or_else(std::env::temp_dir).join("AlterCase").join("config.json")
 }
 
+fn ler_config(p: &std::path::Path) -> Option<Config> {
+    let s = std::fs::read_to_string(p).ok()?;
+    let v = serde_json::from_str::<Value>(&s).ok()?;
+    Some(config::normalizar(&v))
+}
+
+/// Lê a configuração. Na primeira execução depois da troca de nome, aproveita a do AlterCase
+/// (a pasta antiga fica como está: o programa não apaga dados do usuário).
 fn carregar_config() -> Config {
-    std::fs::read_to_string(arquivo_config())
-        .ok()
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-        .map(|v| config::normalizar(&v))
-        .unwrap_or_default()
+    if let Some(c) = ler_config(&arquivo_config()) {
+        return c;
+    }
+    match ler_config(&arquivo_config_antigo()) {
+        Some(c) => {
+            gravar_config(&c);
+            c
+        }
+        None => Config::default(),
+    }
 }
 
 fn gravar_config(c: &Config) {
@@ -235,7 +253,7 @@ impl App {
     fn mostrar_paleta(&mut self, alvo: &EventLoopWindowTarget<Ev>, trecho: String) {
         if self.paleta.is_none() {
             let jb = WindowBuilder::new()
-                .with_title("AlterCase")
+                .with_title("TweakCase")
                 .with_decorations(false)
                 .with_always_on_top(true)
                 .with_resizable(false)
@@ -281,7 +299,7 @@ impl App {
             return;
         }
         let jb = WindowBuilder::new()
-            .with_title("AlterCase — Configurações")
+            .with_title("TweakCase — Configurações")
             .with_inner_size(LogicalSize::new(700.0, 760.0));
         match ui::criar(alvo, self.proxy.clone(), Origem::Config, jb, ui::CONFIG_HTML) {
             Ok(t) => self.config = Some(t),
@@ -331,7 +349,7 @@ impl App {
                     "iniciar": autostart::ativo(),
                     "modos": lista_modos(),
                     "diag": self.atalhos.diagnostico(),
-                    "sobre": { "versao": altercase::sobre::VERSAO, "data": altercase::sobre::DATA, "site": altercase::sobre::SITE, "autor": altercase::sobre::AUTOR },
+                    "sobre": { "versao": tweakcase::sobre::VERSAO, "data": tweakcase::sobre::DATA, "site": tweakcase::sobre::SITE, "autor": tweakcase::sobre::AUTOR },
                 });
                 if let Some(t) = &self.config {
                     responder(t, id, &resp);
@@ -398,13 +416,13 @@ fn icone() -> Option<Icon> {
 
 fn instancia_unica() -> bool {
     unsafe {
-        match CreateMutexW(None, true, w!("Local\\AlterCase.Instancia")) {
+        match CreateMutexW(None, true, w!("Local\\TweakCase.Instancia")) {
             Ok(h) => {
                 if GetLastError() == ERROR_ALREADY_EXISTS {
                     MessageBoxW(
                         None,
-                        w!("O AlterCase já está em execução. Procure o ícone na bandeja do sistema (perto do relógio)."),
-                        w!("AlterCase"),
+                        w!("O TweakCase já está em execução. Procure o ícone na bandeja do sistema (perto do relógio)."),
+                        w!("TweakCase"),
                         MB_OK | MB_ICONINFORMATION,
                     );
                     false
@@ -464,7 +482,7 @@ pub fn executar() {
     let item_sair = MenuItem::with_id("sair", "Sair", true, None);
     let menu = Menu::new();
     let _ = menu.append_items(&[&item_paleta, &item_atalhos, &item_config, &PredefinedMenuItem::separator(), &item_iniciar, &item_sair]);
-    let mut tb = TrayIconBuilder::new().with_tooltip("AlterCase").with_menu(Box::new(menu));
+    let mut tb = TrayIconBuilder::new().with_tooltip("TweakCase").with_menu(Box::new(menu));
     if let Some(i) = icone() {
         tb = tb.with_icon(i);
     }
@@ -556,7 +574,7 @@ pub fn executar() {
 
 /// Abre um endereço do projeto no navegador padrão. Endereços fora do repositório são ignorados.
 fn abrir_no_navegador(url: &str) {
-    if !altercase::sobre::url_permitida(url) {
+    if !tweakcase::sobre::url_permitida(url) {
         return;
     }
     let url = windows::core::HSTRING::from(url);

@@ -1,18 +1,18 @@
 [package]
-name = "altercase"
-version = "0.4.7"
+name = "tweakcase"
+version = "0.5.0"
 edition = "2021"
 description = "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global."
 license = "MIT"
-repository = "https://github.com/aagsf1/altercase"
+repository = "https://github.com/aagsf1/tweakcase"
 rust-version = "1.80"
 
 [lib]
-name = "altercase"
+name = "tweakcase"
 path = "src/lib.rs"
 
 [[bin]]
-name = "altercase"
+name = "tweakcase"
 path = "src/main.rs"
 
 [dependencies]

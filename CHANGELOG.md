@@ -2,6 +2,14 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.5.0 (2026-12-23)
+
+- O programa passa a se chamar **TweakCase** (antes, AlterCase). Nova pasta, executável (`tweakcase.exe`), atalho no menu Iniciar e pacote de instalação (`TweakCase-Setup-X.Y.Z.exe`).
+- O instalador remove a instalação do AlterCase (arquivos, atalho, registro) e, se ela iniciava com o sistema, liga o mesmo para o TweakCase.
+- Na primeira execução, a configuração de `%APPDATA%\AlterCase\config.json` é copiada para `%APPDATA%\TweakCase\config.json`. A pasta antiga não é apagada.
+- O repositório muda para `github.com/aagsf1/tweakcase` (o GitHub redireciona o endereço antigo). O identificador do Winget passa a ser `ArySFilho.TweakCase`.
+- As versões anteriores (até 0.4.7) continuam publicadas com o nome AlterCase.
+
 ## 0.4.7 (2026-12-21)
 - Configurações: o "Diagnóstico dos atalhos" virou uma seção própria, antes de "Sobre", que volta a reunir só as informações do projeto.
 

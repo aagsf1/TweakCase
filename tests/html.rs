@@ -1,5 +1,5 @@
-use altercase::convert::Opcoes;
-use altercase::html::{cf_html_extrair, cf_html_montar, converter_cf_html, converter_html};
+use tweakcase::convert::Opcoes;
+use tweakcase::html::{cf_html_extrair, cf_html_montar, converter_cf_html, converter_html};
 
 fn h(html: &str, modo: &str) -> Option<String> {
     converter_html(html, modo, &Opcoes::default())

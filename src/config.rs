@@ -1,4 +1,4 @@
-//! Configuração do AlterCase: valores padrão, normalização e validação.
+//! Configuração do TweakCase: valores padrão, normalização e validação.
 use crate::convert::{Opcoes, MODOS};
 use serde::Serialize;
 use serde_json::Value;

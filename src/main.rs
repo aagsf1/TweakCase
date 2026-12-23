@@ -10,5 +10,5 @@ fn main() {
 
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("O AlterCase é um aplicativo para Windows. A lógica de conversão pode ser testada com `cargo test`.");
+    eprintln!("O TweakCase é um aplicativo para Windows. A lógica de conversão pode ser testada com `cargo test`.");
 }

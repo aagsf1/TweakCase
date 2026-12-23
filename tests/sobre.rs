@@ -1,4 +1,4 @@
-use altercase::sobre::{url_permitida, AUTOR, DATA, SITE, VERSAO};
+use tweakcase::sobre::{url_permitida, AUTOR, DATA, SITE, VERSAO};
 
 #[test]
 fn aceita_so_enderecos_do_projeto() {
@@ -6,9 +6,9 @@ fn aceita_so_enderecos_do_projeto() {
     assert!(url_permitida(&format!("{SITE}/releases")));
     assert!(url_permitida(&format!("{SITE}/blob/main/PRIVACY.md")));
     assert!(url_permitida(&format!("{SITE}?tab=readme")));
-    assert!(!url_permitida("https://github.com/aagsf1/altercase-falso"));
+    assert!(!url_permitida("https://github.com/aagsf1/tweakcase-falso"));
     assert!(!url_permitida("https://github.com/aagsf1/outro"));
-    assert!(!url_permitida("https://exemplo.com/https://github.com/aagsf1/altercase"));
+    assert!(!url_permitida("https://exemplo.com/https://github.com/aagsf1/tweakcase"));
     assert!(!url_permitida("file:///C:/Windows/System32/calc.exe"));
     assert!(!url_permitida(&format!("{SITE}/x y")));
     assert!(!url_permitida(""));

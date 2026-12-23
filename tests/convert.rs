@@ -1,4 +1,4 @@
-use altercase::convert::{contar, convert, Opcoes, MODOS};
+use tweakcase::convert::{contar, convert, Opcoes, MODOS};
 
 fn c(t: &str, m: &str) -> String {
     convert(t, m, &Opcoes::default()).unwrap()

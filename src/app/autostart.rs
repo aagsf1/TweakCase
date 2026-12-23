@@ -3,7 +3,7 @@ use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 use winreg::RegKey;
 
 const CHAVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const NOME: &str = "AlterCase";
+const NOME: &str = "TweakCase";
 
 pub fn ativo() -> bool {
     RegKey::predef(HKEY_CURRENT_USER)

@@ -1,6 +1,6 @@
 # Componentes de terceiros
 
-Inventário das bibliotecas Rust compiladas no AlterCase para Windows (x86_64-pc-windows-msvc), gerado de `cargo metadata` sobre o `Cargo.lock` da versão atual. O campo de licença é o declarado por cada pacote; **não** foi conferido arquivo por arquivo. O AlterCase em si é MIT (veja [LICENSE](LICENSE)).
+Inventário das bibliotecas Rust compiladas no TweakCase para Windows (x86_64-pc-windows-msvc), gerado de `cargo metadata` sobre o `Cargo.lock` da versão atual. O campo de licença é o declarado por cada pacote; **não** foi conferido arquivo por arquivo. O TweakCase em si é MIT (veja [LICENSE](LICENSE)).
 
 Total: 133 pacotes. Quando a licença é "A OR B", vale a escolha de quem redistribui.
 
@@ -28,7 +28,7 @@ Total: 133 pacotes. Quando a licença é "A OR B", vale a escolha de quem redist
 
 ## Pontos de atenção
 
-- **MPL-2.0** (1 pacote, `option-ext`, trazido por `dirs`): licença de copyleft por arquivo. Usar a biblioteca sem modificá-la não obriga a abrir o código do AlterCase; se ela for modificada, os arquivos alterados devem seguir a MPL. O texto da licença deve acompanhar a distribuição.
+- **MPL-2.0** (1 pacote, `option-ext`, trazido por `dirs`): licença de copyleft por arquivo. Usar a biblioteca sem modificá-la não obriga a abrir o código do TweakCase; se ela for modificada, os arquivos alterados devem seguir a MPL. O texto da licença deve acompanhar a distribuição.
 - **MIT, Apache-2.0, Zlib, Unicode-3.0 e similares** exigem manter os avisos de copyright e o texto da licença ao redistribuir. Os textos completos estão no código-fonte de cada pacote (baixado pelo Cargo) e nos repositórios listados abaixo. A BSL-1.0 (`clipboard-win`, `error-code`) dispensa o aviso em distribuição binária. O instalador atual **não** inclui esses textos; incluí-los é uma pendência (veja abaixo).
 - Inclui dependências de compilação (por exemplo, `winresource`), que não vão dentro do executável.
 

@@ -1,7 +1,7 @@
 //! Capturar a seleção, converter e colar de volta.
 use super::{clip, keys};
-use altercase::config::Config;
-use altercase::{convert, html};
+use tweakcase::config::Config;
+use tweakcase::{convert, html};
 use std::thread::sleep;
 use std::time::Duration;
 

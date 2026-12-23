@@ -9,13 +9,13 @@ Não abra uma *issue* pública para falhas de segurança.
 1. Abra a aba **Security** do repositório e use **Report a vulnerability** (relato privado do GitHub), se estiver disponível.
 2. Se essa opção não aparecer, abra uma *issue* pública pedindo apenas um **contato privado**, sem descrever a falha.
 
-Inclua: versão do AlterCase, versão do Windows, passos para reproduzir e o impacto que você vê.
+Inclua: versão do TweakCase, versão do Windows, passos para reproduzir e o impacto que você vê.
 Não há prazo de resposta garantido; este é um projeto mantido por voluntários, e a meta é responder em poucos dias.
 Quem relatar de boa-fé e sem prejudicar terceiros será citado nas notas da correção, se desejar.
 
 ## O que está no escopo
-- Execução de código ou elevação de privilégio a partir do AlterCase ou do instalador.
-- Vazamento de texto convertido ou da área de transferência para outro programa, arquivo ou rede por culpa do AlterCase.
+- Execução de código ou elevação de privilégio a partir do TweakCase ou do instalador.
+- Vazamento de texto convertido ou da área de transferência para outro programa, arquivo ou rede por culpa do TweakCase.
 - Instalador ou executável adulterado em relação ao código-fonte.
 - Falhas na leitura de HTML da área de transferência ou da configuração que travem ou comprometam o programa.
 
@@ -29,7 +29,7 @@ Quem relatar de boa-fé e sem prejudicar terceiros será citado nas notas da cor
 
 ## Como verificar o que você baixou
 - Cada release traz o **SHA-256** do instalador nas notas. Confira com:
-  `Get-FileHash .\AlterCase-Setup-X.Y.Z.exe -Algorithm SHA256`
+  `Get-FileHash .\TweakCase-Setup-X.Y.Z.exe -Algorithm SHA256`
 - Quando houver assinatura digital de código, as propriedades do arquivo mostram a aba **Assinaturas Digitais**, e
   `Get-AuthenticodeSignature` deve informar `Valid`. Hoje os instaladores **não são assinados**, e o Windows mostra um aviso
   de "editor desconhecido".

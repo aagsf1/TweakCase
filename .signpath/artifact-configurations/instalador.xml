@@ -2,7 +2,7 @@
 <!-- Modelo para a SignPath: assina o instalador NSIS. Ajuste ao esquema atual da SignPath. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="AlterCase-Setup-*.exe" max-matches="1">
+    <pe-file path="TweakCase-Setup-*.exe" max-matches="1">
       <authenticode-sign/>
     </pe-file>
   </zip-file>

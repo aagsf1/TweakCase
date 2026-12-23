@@ -1,5 +1,5 @@
-Textos de licença das bibliotecas de terceiros usadas pelo AlterCase.
-O AlterCase em si é distribuído sob a licença MIT (arquivo LICENSE).
+Textos de licença das bibliotecas de terceiros usadas pelo TweakCase.
+O TweakCase em si é distribuído sob a licença MIT (arquivo LICENSE).
 Textos idênticos aparecem uma vez, seguidos da lista de pacotes que os trazem.
 
 ==============================================================================

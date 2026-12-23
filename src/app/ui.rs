@@ -47,7 +47,7 @@ pub struct Tela {
 
 fn contexto() -> &'static mut WebContext {
     // Pasta de dados do WebView2 em %LOCALAPPDATA% (a pasta do programa pode não ser gravável).
-    let dir: PathBuf = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join("AlterCase").join("webview");
+    let dir: PathBuf = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join("TweakCase").join("webview");
     Box::leak(Box::new(WebContext::new(Some(dir))))
 }
 

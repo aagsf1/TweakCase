@@ -27,8 +27,8 @@ jobs:
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: altercase-exe-sem-assinatura
-          path: target/release/altercase.exe
+          name: tweakcase-exe-sem-assinatura
+          path: target/release/tweakcase.exe
 
       - name: Assinar executável (SignPath)
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
@@ -47,10 +47,10 @@ jobs:
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         shell: pwsh
         run: |
-          $f = Get-ChildItem -Recurse assinado-exe -Filter altercase.exe | Select-Object -First 1
+          $f = Get-ChildItem -Recurse assinado-exe -Filter tweakcase.exe | Select-Object -First 1
           if (-not $f) { throw "executável assinado não encontrado" }
-          Copy-Item $f.FullName target\release\altercase.exe -Force
-          $s = Get-AuthenticodeSignature target\release\altercase.exe
+          Copy-Item $f.FullName target\release\tweakcase.exe -Force
+          $s = Get-AuthenticodeSignature target\release\tweakcase.exe
           if ($s.Status -ne 'Valid') { throw "assinatura do executável inválida: $($s.Status)" }
 
       - name: Instalar NSIS
@@ -64,14 +64,14 @@ jobs:
           if (-not (Select-String -Path CHANGELOG.md -Pattern ("^## " + [regex]::Escape($versao) + " \(\d{4}-\d{2}-\d{2}\)"))) { throw "CHANGELOG.md precisa ter a entrada '## $versao (AAAA-MM-DD)'" }
           New-Item -ItemType Directory -Force dist | Out-Null
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 `
-            "/DEXE=$PWD\target\release\altercase.exe" `
+            "/DEXE=$PWD\target\release\tweakcase.exe" `
             "/DICONE=$PWD\assets\icon.ico" `
             "/DVERSAO=$versao" `
-            "/DSAIDA=$PWD\dist\AlterCase-Setup-$versao.exe" `
-            installer\altercase.nsi
+            "/DSAIDA=$PWD\dist\TweakCase-Setup-$versao.exe" `
+            installer\tweakcase.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis falhou" }
           "VERSAO=$versao" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          $h = (Get-FileHash "dist\AlterCase-Setup-$versao.exe" -Algorithm SHA256).Hash.ToLower()
+          $h = (Get-FileHash "dist\TweakCase-Setup-$versao.exe" -Algorithm SHA256).Hash.ToLower()
           "SHA256=$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Enviar instalador para assinar
@@ -79,7 +79,7 @@ jobs:
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: altercase-instalador-sem-assinatura
+          name: tweakcase-instalador-sem-assinatura
           path: dist/*.exe
 
       - name: Assinar instalador (SignPath)
@@ -100,19 +100,19 @@ jobs:
         run: |
           $assinado = '${{ vars.SIGNPATH_ORGANIZATION_ID }}' -ne ''
           if ($assinado) {
-            $f = Get-ChildItem -Recurse assinado-instalador -Filter 'AlterCase-Setup-*.exe' | Select-Object -First 1
+            $f = Get-ChildItem -Recurse assinado-instalador -Filter 'TweakCase-Setup-*.exe' | Select-Object -First 1
             if (-not $f) { throw "instalador assinado não encontrado" }
             Copy-Item $f.FullName "dist\$($f.Name)" -Force
             $s = Get-AuthenticodeSignature "dist\$($f.Name)"
             if ($s.Status -ne 'Valid') { throw "assinatura do instalador inválida: $($s.Status)" }
           }
-          $arq = Get-ChildItem dist -Filter 'AlterCase-Setup-*.exe' | Select-Object -First 1
+          $arq = Get-ChildItem dist -Filter 'TweakCase-Setup-*.exe' | Select-Object -First 1
           "SHA256=$((Get-FileHash $arq.FullName -Algorithm SHA256).Hash.ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ASSINADO=$(if ($assinado) { 'sim' } else { 'nao' })" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AlterCase-instalador-windows
+          name: TweakCase-instalador-windows
           path: dist/*.exe
 
       - name: Publicar instalador numa Release
@@ -128,5 +128,5 @@ jobs:
           fi
           gh release create "v${VERSAO}" dist/*.exe \
             --target "${{ github.sha }}" \
-            --title "AlterCase ${VERSAO}" \
+            --title "TweakCase ${VERSAO}" \
             --notes "Instalador Windows (x64). Assinado digitalmente: ${ASSINADO}. SHA-256: ${SHA256}. Mudanças: CHANGELOG.md"

@@ -91,7 +91,7 @@ unsafe fn medir(hwnd: HWND, texto: &str) -> (i32, i32) {
 
 unsafe fn laco(rx: Receiver<(String, u64)>) {
     let Ok(hinst) = GetModuleHandleW(None) else { return };
-    let classe = w!("AlterCaseAviso");
+    let classe = w!("TweakCaseAviso");
     let wc = WNDCLASSW {
         lpfnWndProc: Some(proc_janela),
         hInstance: hinst.into(),

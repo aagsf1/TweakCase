@@ -1,4 +1,4 @@
-use altercase::config::{analisar_atalho, normalizar, validar, Config};
+use tweakcase::config::{analisar_atalho, normalizar, validar, Config};
 use serde_json::json;
 
 #[test]

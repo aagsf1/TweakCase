@@ -5,7 +5,7 @@ import json, os, subprocess, sys, glob
 m = json.loads(subprocess.check_output(
     ["cargo", "metadata", "--format-version", "1", "--filter-platform", "x86_64-pc-windows-msvc"]))
 usados = {n["id"] for n in m["resolve"]["nodes"]}
-pacotes = sorted((p for p in m["packages"] if p["id"] in usados and p["name"] != "altercase"),
+pacotes = sorted((p for p in m["packages"] if p["id"] in usados and p["name"] != "tweakcase"),
                  key=lambda p: (p["name"], p["version"]))
 import hashlib, re
 PADRAO = re.compile(r"^(licen[sc]e|copying|unlicense|notice|copyright)", re.I)
@@ -21,8 +21,8 @@ for p in pacotes:
         t = open(os.path.join(pasta, f), encoding="utf-8", errors="replace").read().strip()
         h = hashlib.sha256(re.sub(r"\s+", " ", t).encode()).hexdigest()
         textos.setdefault(h, (f, t, []))[2].append(rot)
-saida = ["Textos de licença das bibliotecas de terceiros usadas pelo AlterCase.",
-         "O AlterCase em si é distribuído sob a licença MIT (arquivo LICENSE).",
+saida = ["Textos de licença das bibliotecas de terceiros usadas pelo TweakCase.",
+         "O TweakCase em si é distribuído sob a licença MIT (arquivo LICENSE).",
          "Textos idênticos aparecem uma vez, seguidos da lista de pacotes que os trazem.", ""]
 for f, t, pcs in sorted(textos.values(), key=lambda x: (x[2][0])):
     saida += ["=" * 78, "Pacotes: " + "; ".join(sorted(set(pcs))), f"Arquivo: {f}", "=" * 78, t, ""]
