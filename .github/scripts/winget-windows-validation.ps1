@@ -152,7 +152,7 @@ if ($case -eq 'silent-dependency') {
 }
 
 $arguments = @('install', '--manifest', ('"' + $manifest + '"'), '--scope', 'user',
-               '--accept-source-agreements', '--accept-package-agreements', '--verbose-logs')
+               '--accept-source-agreements', '--accept-package-agreements', '--dependency-source', 'winget')
 switch ($case) {
     'interactive' { $arguments += '--interactive' }
     'silent' { $arguments += @('--silent', '--disable-interactivity') }
@@ -166,11 +166,11 @@ Write-Host "Executando winget $($arguments -join ' ')"
 $client = Start-Process -FilePath $script:winGetPath -ArgumentList $arguments -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
 try {
     if ($case -eq 'interactive') { Invoke-InteractiveInstallerButtons -Client $client }
-    if (-not $client.WaitForExit(150000)) { throw 'A instalação não concluiu em 150 segundos.' }
+    if (-not $client.WaitForExit(60000)) { throw 'A instalação não concluiu em 60 segundos.' }
     if ($client.ExitCode -ne 0) { throw "A instalação retornou $($client.ExitCode)." }
 }
 finally {
-    if (-not $client.HasExited) { & taskkill.exe /PID $client.Id /T /F | Out-Host }
+    if (-not $client.HasExited) { & taskkill.exe /PID $client.Id /T /F | Out-Null }
     Get-Content -LiteralPath $out, $err -ErrorAction SilentlyContinue | Write-Host
 }
 

@@ -1,4 +1,4 @@
-name: Diagnosticar a instalação silenciosa do AlterCase
+name: Confirmar instalação silenciosa do AlterCase
 
 on:
   push:
@@ -8,27 +8,27 @@ permissions:
   contents: read
 
 jobs:
-  winget:
-    name: WinGet (${{ matrix.test }})
+  nsis:
+    name: Instalador NSIS oficial com /S
     runs-on: windows-2025
-    timeout-minutes: 16
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [diagnosticar]
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Executar o cenário
+      - name: Testar instalação e desinstalação diretas
+        shell: pwsh
+        run: .\.github\scripts\winget-silent-diagnosis.ps1
+  winget:
+    name: WinGet com --silent e fonte da dependência explícita
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar e testar a instalação pelo cliente
         shell: pwsh
         env:
-          WINGET_TEST_SCENARIO: ${{ matrix.test }}
-        run: .\.github\scripts\winget-silent-diagnosis.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: winget-0.4.7-${{ matrix.test }}
-          path: ${{ runner.temp }}/altercase-winget-test/*.txt
-          if-no-files-found: ignore
-          retention-days: 7
+          WINGET_TEST_SCENARIO: silent
+        run: .\.github\scripts\winget-windows-validation.ps1
