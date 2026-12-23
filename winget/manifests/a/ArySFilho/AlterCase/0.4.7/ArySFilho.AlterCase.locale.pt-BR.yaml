@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+PackageIdentifier: ArySFilho.AlterCase
+PackageVersion: 0.4.7
+PackageLocale: pt-BR
+Publisher: Ary S. Filho
+PackageName: AlterCase
+ShortDescription: Altera a caixa do texto selecionado em qualquer programa, com atalho global.
+Description: O AlterCase altera a caixa do texto selecionado por atalho global ou pela paleta. Pode preservar a formatação nas conversões que mantêm o comprimento do texto. Funciona sem internet e não coleta dados.
+ReleaseNotes: O diagnóstico dos atalhos ganhou uma seção própria nas configurações, antes de Sobre.
+ReleaseNotesUrl: https://github.com/aagsf1/altercase/blob/v0.4.7/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0

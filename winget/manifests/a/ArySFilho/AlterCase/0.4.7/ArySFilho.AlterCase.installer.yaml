@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+PackageIdentifier: ArySFilho.AlterCase
+PackageVersion: 0.4.7
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+- interactive
+- silent
+UpgradeBehavior: install
+ReleaseDate: 2026-12-21
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.EdgeWebView2Runtime
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/aagsf1/altercase/releases/download/v0.4.7/AlterCase-Setup-0.4.7.exe
+  InstallerSha256: 9049CE2F0C5ED39BEA90AB8633A4F2AEAC076098B8B1BBA4D267DC30E827AAEC
+  ProductCode: AlterCase
+ManifestType: installer
+ManifestVersion: 1.28.0

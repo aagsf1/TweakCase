@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultlocale.1.28.0.schema.json
+PackageIdentifier: ArySFilho.AlterCase
+PackageVersion: 0.4.7
+PackageLocale: en-US
+Publisher: Ary S. Filho
+PublisherUrl: https://github.com/aagsf1
+PublisherSupportUrl: https://github.com/aagsf1/altercase/issues
+PrivacyUrl: https://github.com/aagsf1/altercase/blob/main/PRIVACY.md
+Author: Ary S. Filho
+PackageName: AlterCase
+PackageUrl: https://github.com/aagsf1/altercase
+License: MIT
+LicenseUrl: https://github.com/aagsf1/altercase/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Ary S. Filho
+ShortDescription: Change the case of selected text in any program with a global shortcut.
+Description: AlterCase changes the case of selected text with a global keyboard shortcut or a palette. It can preserve formatting in conversions that keep the same text length. It works offline and collects no data.
+Moniker: altercase
+Tags:
+- case
+- text
+- uppercase
+- lowercase
+- productivity
+- shortcut
+ReleaseNotes: Shortcut diagnostics now has its own section in Settings, before About.
+ReleaseNotesUrl: https://github.com/aagsf1/altercase/blob/v0.4.7/CHANGELOG.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
