@@ -1,0 +1,162 @@
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$case = $env:WINGET_TEST_SCENARIO
+$root = Join-Path $env:RUNNER_TEMP 'altercase-winget-test'
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$manifest = (Resolve-Path 'winget\manifests\a\ArySFilho\AlterCase\0.4.7').Path
+$url = 'https://github.com/aagsf1/altercase/releases/download/v0.4.7/AlterCase-Setup-0.4.7.exe'
+$expectedHash = '9049CE2F0C5ED39BEA90AB8633A4F2AEAC076098B8B1BBA4D267DC30E827AAEC'
+$registryPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AlterCase'
+$machineRegistryPath = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AlterCase'
+
+function Invoke-WinGet {
+    param([string[]]$Arguments)
+    & $script:winGetPath @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "WinGet exit code $LASTEXITCODE for $($Arguments -join ' ')"
+    }
+}
+
+function Get-WebViewVersion {
+    $product = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+    $paths = @(
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$product",
+        "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$product",
+        "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$product"
+    )
+    foreach ($path in $paths) {
+        $version = Get-ItemPropertyValue -LiteralPath $path -Name pv -ErrorAction SilentlyContinue
+        if ($version -and $version -ne '0.0.0.0') { $version }
+    }
+}
+
+function Invoke-InteractiveInstallerButtons {
+    param([System.Diagnostics.Process]$Client)
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $element = [System.Windows.Automation.AutomationElement]
+    $scope = [System.Windows.Automation.TreeScope]
+    $condition = [System.Windows.Automation.Condition]::TrueCondition
+    $deadline = [DateTime]::UtcNow.AddSeconds(120)
+    $verifiedProcess = 0
+    $clicks = 0
+    while (-not $Client.HasExited -and [DateTime]::UtcNow -lt $deadline) {
+        foreach ($window in $element::RootElement.FindAll($scope::Children, $condition)) {
+            if ($window.Current.ClassName -ne '#32770' -or $window.Current.Name -notmatch 'AlterCase') { continue }
+            $processId = $window.Current.ProcessId
+            if ($verifiedProcess -ne $processId) {
+                $owner = Get-Process -Id $processId -ErrorAction SilentlyContinue
+                if (-not $owner.Path -or (Get-FileHash -LiteralPath $owner.Path).Hash -ne $expectedHash) { continue }
+                $verifiedProcess = $processId
+            }
+            $controls = $window.FindAll($scope::Descendants, $condition)
+            foreach ($item in $controls) {
+                if ($item.Current.Name -match 'Abrir o AlterCase agora') {
+                    $toggle = $null
+                    if ($item.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$toggle) -and
+                        $toggle.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On) { $toggle.Toggle() }
+                }
+            }
+            foreach ($item in $controls) {
+                if (-not $item.Current.IsEnabled -or $item.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) { continue }
+                $caption = $item.Current.Name.Replace('&', '').Trim()
+                if ($caption -notmatch '^(Próximo\s*>?|Avançar\s*>?|Instalar|Concluir)$') { continue }
+                $invoke = $null
+                if ($item.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
+                    Write-Host "NSIS UI: $caption"
+                    $invoke.Invoke()
+                    $clicks++
+                    break
+                }
+            }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    if ($clicks -lt 3) { throw "Assistente interativo: $clicks botões acionados; eram esperadas as etapas de avanço, instalação e conclusão." }
+}
+
+$command = Get-Command winget.exe -ErrorAction SilentlyContinue
+$version = if ($command) { (& $command.Source --version 2>$null | Out-String).Trim() }
+if (-not $version -or $LASTEXITCODE -ne 0 -or $version -notmatch 'v(\d+\.\d+\.\d+)' -or
+    ([version]$Matches[1] -lt [version]'1.28.0')) {
+    Install-PackageProvider -Name NuGet -Force | Out-Null
+    Install-Module -Name Microsoft.WinGet.Client -Scope CurrentUser -Force -Repository PSGallery
+    Import-Module Microsoft.WinGet.Client
+    Repair-WinGetPackageManager -AllUsers
+}
+$command = Get-Command winget.exe -ErrorAction SilentlyContinue
+if ($command) { $script:winGetPath = $command.Source }
+else {
+    $package = Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+    if (-not $package) { throw 'Microsoft Desktop App Installer não está registrado.' }
+    $script:winGetPath = Join-Path $package.InstallLocation 'winget.exe'
+}
+Write-Host "Cenário: $case; Windows: $([Environment]::OSVersion.Version); arquitetura: $env:PROCESSOR_ARCHITECTURE"
+Invoke-WinGet -Arguments @('--version')
+Invoke-WinGet -Arguments @('validate', '--manifest', $manifest)
+if ($case -eq 'validate') {
+    $installer = Join-Path $root 'AlterCase-Setup-0.4.7.exe'
+    Invoke-WebRequest -Uri $url -OutFile $installer
+    $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+    if ($hash -ne $expectedHash) { throw 'SHA-256 divergente.' }
+    Write-Host "SHA-256: $hash"
+    Write-Host "Authenticode: $((Get-AuthenticodeSignature -LiteralPath $installer).Status)"
+    exit 0
+}
+Invoke-WinGet -Arguments @('settings', '--enable', 'LocalManifestFiles')
+if ((Test-Path -LiteralPath $registryPath) -or (Test-Path -LiteralPath $machineRegistryPath)) {
+    throw 'AlterCase já estava registrado antes do teste.'
+}
+
+$webViewBefore = @(Get-WebViewVersion | Sort-Object -Unique)
+Write-Host "WebView2 antes: $(if ($webViewBefore) { $webViewBefore -join ', ' } else { 'ausente' })"
+if ($case -eq 'silent-dependency' -and $webViewBefore) {
+    Write-Host 'Removendo WebView2 apenas da máquina de teste descartável.'
+    Invoke-WinGet -Arguments @('uninstall', '--id', 'Microsoft.EdgeWebView2Runtime', '--exact',
+        '--source', 'winget', '--silent', '--disable-interactivity', '--accept-source-agreements')
+}
+if ($case -eq 'silent-dependency') {
+    if (@(Get-WebViewVersion).Count -gt 0) { throw 'Não foi possível obter a condição inicial sem WebView2.' }
+    Write-Host 'Condição inicial comprovada: WebView2 ausente.'
+}
+
+$arguments = @('install', '--manifest', ('"' + $manifest + '"'), '--scope', 'user',
+               '--accept-source-agreements', '--accept-package-agreements', '--verbose-logs')
+switch ($case) {
+    'interactive' { $arguments += '--interactive' }
+    'silent' { $arguments += @('--silent', '--disable-interactivity') }
+    'silent-dependency' { $arguments += @('--silent', '--disable-interactivity') }
+    'default' { $arguments += '--disable-interactivity' }
+    default { throw "Cenário desconhecido: $case" }
+}
+$out = Join-Path $root 'install-stdout.txt'
+$err = Join-Path $root 'install-stderr.txt'
+Write-Host "Executando winget $($arguments -join ' ')"
+$client = Start-Process -FilePath $script:winGetPath -ArgumentList $arguments -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+try {
+    if ($case -eq 'interactive') { Invoke-InteractiveInstallerButtons -Client $client }
+    if (-not $client.WaitForExit(150000)) { throw 'A instalação não concluiu em 150 segundos.' }
+    if ($client.ExitCode -ne 0) { throw "A instalação retornou $($client.ExitCode)." }
+}
+finally {
+    if (-not $client.HasExited) { & taskkill.exe /PID $client.Id /T /F | Out-Host }
+    Get-Content -LiteralPath $out, $err -ErrorAction SilentlyContinue | Write-Host
+}
+
+$webViewAfter = @(Get-WebViewVersion | Sort-Object -Unique)
+Write-Host "WebView2 após: $(if ($webViewAfter) { $webViewAfter -join ', ' } else { 'ausente' })"
+if ($webViewAfter.Count -eq 0) { throw 'WebView2 ausente após a instalação.' }
+
+$metadata = Get-ItemProperty -LiteralPath $registryPath
+if ($metadata.DisplayName -ne 'AlterCase' -or $metadata.DisplayVersion -ne '0.4.7' -or
+    $metadata.Publisher -ne 'Ary S. Filho' -or (Test-Path -LiteralPath $machineRegistryPath)) {
+    throw 'Metadados ou escopo divergentes no registro de desinstalação.'
+}
+$binary = Join-Path $metadata.InstallLocation 'altercase.exe'
+$binaryVersion = (Get-Item -LiteralPath $binary).VersionInfo.ProductVersion
+if ($binaryVersion -notmatch '^0\.4\.7(?:\.0)?$') { throw "Versão do executável divergente: $binaryVersion." }
+Write-Host "Instalado no HKCU: $($metadata.DisplayName) $($metadata.DisplayVersion); editor $($metadata.Publisher); binário $binaryVersion."
+Invoke-WinGet -Arguments @('uninstall', '--name', 'AlterCase', '--exact', '--silent', '--disable-interactivity')
+if ((Test-Path -LiteralPath $registryPath) -or (Test-Path -LiteralPath $binary)) {
+    throw 'A desinstalação deixou o executável ou a chave de desinstalação.'
+}
+Write-Host 'Desinstalado: executável e chave do registro removidos.'
