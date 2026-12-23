@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+$ProgressPreference = 'SilentlyContinue'
 $case = $env:WINGET_TEST_SCENARIO
 $root = Join-Path $env:RUNNER_TEMP 'altercase-winget-test'
 New-Item -ItemType Directory -Path $root -Force | Out-Null
@@ -99,6 +100,7 @@ if (-not $currentVersion -or ([version]$currentVersion -lt [version]'1.28.0')) {
     $env:ALTERCASE_WINGET_APPINSTALLER_PATH = Join-Path $root 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
     $registerAppInstaller = {
         $ErrorActionPreference = 'Stop'
+        $ProgressPreference = 'SilentlyContinue'
         Import-Module Appx
         [string[]]$packages = @(Get-ChildItem -LiteralPath $env:ALTERCASE_WINGET_FRAMEWORK_PATH -Recurse -File |
             Where-Object { $_.Extension -in '.appx', '.msix' } |

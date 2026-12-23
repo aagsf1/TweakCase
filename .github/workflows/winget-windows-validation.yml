@@ -1,4 +1,4 @@
-name: Validar WinGet no Windows
+name: Diagnosticar a instalação silenciosa do AlterCase
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [validate, default, interactive, silent, silent-dependency]
+        test: [diagnosticar]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +24,7 @@ jobs:
         shell: pwsh
         env:
           WINGET_TEST_SCENARIO: ${{ matrix.test }}
-        run: .\.github\scripts\winget-windows-validation.ps1
+        run: .\.github\scripts\winget-silent-diagnosis.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
