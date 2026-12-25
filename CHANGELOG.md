@@ -2,6 +2,12 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.5.1 (2026-12-25)
+
+- Novo ícone do programa: o "T" maiúsculo e o "t" minúsculo separados por uma diagonal. Tamanhos pequenos (16, 24 e 32 px) têm um desenho simplificado, de traços mais grossos, para a bandeja do sistema.
+- A bandeja passa a usar um arquivo próprio de 32 px (`assets/icon-bandeja.png`) em vez de reduzir o de 256 px.
+- `tools/gerar_icone.py` gera os três arquivos de ícone.
+
 ## 0.5.0 (2026-12-23)
 
 - O programa passa a se chamar **TweakCase** (antes, AlterCase). Nova pasta, executável (`tweakcase.exe`), atalho no menu Iniciar e pacote de instalação (`TweakCase-Setup-X.Y.Z.exe`).

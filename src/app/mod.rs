@@ -406,7 +406,7 @@ impl App {
 }
 
 fn icone() -> Option<Icon> {
-    let dec = png::Decoder::new(std::io::Cursor::new(include_bytes!("../../assets/icon.png").as_slice()));
+    let dec = png::Decoder::new(std::io::Cursor::new(include_bytes!("../../assets/icon-bandeja.png").as_slice()));
     let mut leitor = dec.read_info().ok()?;
     let mut buf = vec![0; leitor.output_buffer_size()];
     let info = leitor.next_frame(&mut buf).ok()?;
