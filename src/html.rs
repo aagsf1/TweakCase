@@ -16,6 +16,16 @@ const IGNORADOS: &[&str] = &["script", "style", "title", "head"];
 
 static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<!--[\s\S]*?-->|<[^>]*>").unwrap());
 static NOME_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^<\s*(/?)\s*([a-z][a-z0-9]*)").unwrap());
+/// Identificador que o Google Docs põe no HTML que copia (`id="docs-internal-guid-..."`). Ao colar, o Docs
+/// reconhece o identificador e pode usar a cópia interna dele, ignorando o HTML convertido.
+static GUID_DOCS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?i)\s+id\s*=\s*(?:"docs-internal-guid-[^"]*"|'docs-internal-guid-[^']*')"#).unwrap());
+
+/// Remove o identificador interno do Google Docs (veja `GUID_DOCS`).
+pub fn sem_guid_docs(html: &str) -> String {
+    GUID_DOCS.replace_all(html, "").into_owned()
+}
+
 static ENTIDADE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);").unwrap());
 
@@ -139,7 +149,7 @@ pub fn converter_html(html: &str, modo: &str, o: &Opcoes) -> Option<String> {
             }
         }
     }
-    Some(saida)
+    Some(sem_guid_docs(&saida))
 }
 
 // ---- CF_HTML --------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 [package]
 name = "tweakcase"
-version = "0.5.1"
+version = "0.5.2"
 edition = "2021"
 description = "Converte maiúsculas/minúsculas do texto selecionado em qualquer programa, por atalho global."
 license = "MIT"

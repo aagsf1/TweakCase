@@ -93,3 +93,19 @@ fn cf_html_extrair_aceita_texto_com_nul_final() {
     b.push(0);
     assert!(cf_html_extrair(&b).unwrap().contains("<i>a</i>"));
 }
+
+#[test]
+fn html_do_google_docs_perde_o_identificador_interno_ao_converter() {
+    // Parecido com o que o Chrome coloca na área de transferência ao copiar do Google Docs.
+    let docs = "<meta charset='utf-8'><b style=\"font-weight:normal;\" id=\"docs-internal-guid-1a2b3c4d-7fff-1234-abcd-0123456789ab\"><span style=\"font-size:11pt;font-family:Arial,sans-serif;white-space:pre-wrap;\">meu texto de teste</span></b>";
+    let r = converter_html(docs, "upper", &Opcoes::default()).expect("deve converter");
+    assert!(r.contains("MEU TEXTO DE TESTE"), "{r}");
+    assert!(!r.contains("docs-internal-guid"), "{r}");
+    assert!(r.contains("font-weight:normal"), "o resto da marcação deve ficar: {r}");
+}
+
+#[test]
+fn identificador_do_docs_com_aspas_simples_tambem_sai() {
+    let r = tweakcase::html::sem_guid_docs("<b id='docs-internal-guid-xyz' class=\"a\">oi</b>");
+    assert_eq!(r, "<b class=\"a\">oi</b>");
+}

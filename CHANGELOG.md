@@ -2,6 +2,10 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.5.2 (2026-12-25)
+
+- Google Docs: o programa avisava "Convertido", mas o texto não mudava. Hipótese: o Docs reconhece o identificador interno (`docs-internal-guid-…`) que ele próprio coloca no HTML ao copiar e, ao colar, usa a cópia interna em vez do HTML convertido. O identificador agora é removido do HTML antes de colar. Se o problema continuar, a próxima alternativa é colar só texto simples no Docs.
+
 ## 0.5.1 (2026-12-25)
 
 - Novo ícone do programa: o "T" maiúsculo e o "t" minúsculo separados por uma diagonal. Tamanhos pequenos (16, 24 e 32 px) têm um desenho simplificado, de traços mais grossos, para a bandeja do sistema.

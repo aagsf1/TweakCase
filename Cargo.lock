@@ -2517,7 +2517,7 @@ dependencies = [
 
 [[package]]
 name = "tweakcase"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "clipboard-win",
  "dirs",
