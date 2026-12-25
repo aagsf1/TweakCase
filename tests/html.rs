@@ -109,3 +109,9 @@ fn identificador_do_docs_com_aspas_simples_tambem_sai() {
     let r = tweakcase::html::sem_guid_docs("<b id='docs-internal-guid-xyz' class=\"a\">oi</b>");
     assert_eq!(r, "<b class=\"a\">oi</b>");
 }
+
+#[test]
+fn corrigir_acentuacao_funciona_em_html_e_entre_tags() {
+    let r = converter_html("<p>voce <b>nao</b> tem vo<i>ce</i></p>", "accents", &Opcoes::default()).expect("deve converter");
+    assert_eq!(r, "<p>você <b>não</b> tem vo<i>cê</i></p>");
+}

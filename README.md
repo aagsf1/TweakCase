@@ -27,6 +27,7 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 | I / A | iNVERTER / aLtErNaDa |
 | C / P / N / K / O | camelCase / PascalCase / snake_case / kebab-case / CONSTANT_CASE |
 | X | Remover acentos |
+| E | Corrigir acentuação (português do Brasil): `voce nao tem informacao` → `você não tem informação`. Só corrige quando há uma única forma certa; deixa como estão os casos que dependem do contexto (esta/está, pode/pôde, para/pará, e/é, crase) e não mexe em URLs, e-mails, caminhos e códigos. Usa uma lista de ~15 mil palavras derivada do dicionário VERO (LibreOffice), veja [THIRD-PARTY.md](THIRD-PARTY.md) |
 | R | Remover espaços extras (duplicados e no fim da linha; mantém o recuo) |
 | Q | Corrigir pontuação (espaço antes de `, ; : ! ?`, falta de espaço após `,` `;` `:`, `?.`, `,,`, espaços dentro de parênteses; não mexe em URLs e e-mails) |
 | Y / Z / M | Sobrescrito / Subscrito / Normalizar (caracteres Unicode; nem toda fonte tem todos) |

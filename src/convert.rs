@@ -294,6 +294,7 @@ pub static MODOS: &[Modo] = &[
     modo!("kebab", 'K', "kebab-case", "Junta as palavras em minúsculas com hífen. Ex.: Meu Texto Aqui → meu-texto-aqui.", |t, _| palavras(t).iter().map(|w| low(w)).collect::<Vec<_>>().join("-")),
     modo!("constant", 'O', "CONSTANT_CASE", "Junta as palavras em MAIÚSCULAS com sublinhado. Ex.: Meu Texto Aqui → MEU_TEXTO_AQUI.", |t, _| palavras(t).iter().map(|w| up(w)).collect::<Vec<_>>().join("_")),
     modo!("noaccent", 'X', "Remover acentos", "Remove acentos e cedilha. Ex.: ação, você → acao, voce.", |t, _| sem_acentos(t)),
+    modo!("accents", 'E', "Corrigir acentuação", "Coloca os acentos que faltam em palavras do português do Brasil. Ex.: voce nao tem informacao → você não tem informação. Só corrige quando há uma única forma certa; casos que dependem do contexto (esta/está, pode/pôde, para/pará) ficam como estão.", |t, _| crate::acentos::corrigir(t)),
     modo!("spaces", 'R', "Remover espaços extras", "Remove espaços no fim das linhas e reduz espaços repetidos a um só.", |t, _| espacos(t)),
     modo!("punct", 'Q', "Corrigir pontuação", "Corrige a pontuação em português: tira espaço antes de vírgula e ponto, coloca espaço depois. Não mexe em endereços de internet nem e-mails.", |t, _| pontuacao(t)),
     modo!("super", 'Y', "Sobrescrito", "Converte letras, números e sinais para sobrescrito (caracteres Unicode). Ex.: x2 → ˣ². Nem toda fonte tem todos os caracteres.", |t, _| traduz(t, &MAP_SUP)),

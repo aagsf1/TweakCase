@@ -5055,3 +5055,14 @@ clipboard-win 5.5.0 (BSL-1.0)
 webview2-com 0.38.2 (MIT)
 webview2-com-macros 0.8.1 (MIT)
 webview2-com-sys 0.38.2 (MIT)
+
+==============================================================================
+Dados: lista de palavras da correção de acentuação (data/acentos-ptbr.txt)
+==============================================================================
+Derivada do dicionário ortográfico VERO (pt_BR) do projeto LibreOffice,
+Copyright (C) 2006-2013 Raimundo Santos Moura e equipe (http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/),
+distribuído sob a GNU LGPL 3.0 ou a Mozilla Public License 2.0, à escolha de quem redistribui.
+A lista do TweakCase é distribuída sob a Mozilla Public License 2.0 (o texto completo está acima,
+no item do pacote option-ext). Código-fonte da lista e do gerador: data/acentos-ptbr.txt e
+tools/gerar_acentos.py, no repositório do TweakCase. A seleção das palavras comuns usou a lista
+an-array-of-portuguese-words (licença MIT).

@@ -38,6 +38,10 @@ O arquivo [LICENCAS-TERCEIROS.txt](LICENCAS-TERCEIROS.txt) reúne os textos de l
 
 Quatro pacotes não trazem arquivo de licença no código publicado (`clipboard-win` (BSL-1.0, que dispensa o aviso em binários), `webview2-com`, `webview2-com-macros` e `webview2-com-sys` (MIT)). O arquivo gerado os lista à parte, com a licença declarada.
 
+## Dados: lista de palavras da correção de acentuação
+
+O modo "Corrigir acentuação" usa a lista `data/acentos-ptbr.txt` (cerca de 15 mil palavras), derivada do dicionário ortográfico **VERO** (pt_BR) do LibreOffice, © 2006–2013 Raimundo Santos Moura e equipe, licenciado sob **LGPL-3.0 ou MPL-2.0**, à escolha. O TweakCase distribui a lista sob a **MPL-2.0**: o arquivo continua sob a MPL (copyleft por arquivo, sem efeito sobre o restante do código, que é MIT), e o gerador `tools/gerar_acentos.py` e a lista ficam no repositório. A escolha das palavras comuns usou o pacote npm `an-array-of-portuguese-words` (MIT). O aviso consta em `LICENCAS-TERCEIROS.txt`.
+
 ## Lista completa
 
 | Pacote | Versão | Licença | Repositório |

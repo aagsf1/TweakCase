@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 /// Só modos que preservam o comprimento do texto, para devolver cada pedaço ao seu lugar.
 const MODOS_SEGUROS: &[&str] = &[
-    "upper", "lower", "title", "sentence", "invert", "alternate", "noaccent", "super", "sub", "normal",
+    "upper", "lower", "title", "sentence", "invert", "alternate", "noaccent", "accents", "super", "sub", "normal",
 ];
 const BLOCO: &[&str] = &[
     "p", "div", "br", "li", "tr", "td", "th", "ul", "ol", "table", "blockquote", "pre", "section", "article", "h1",

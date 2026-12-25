@@ -2,6 +2,14 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.6.0 (2026-12-26)
+
+- Novo modo **Corrigir acentuação** (português do Brasil), tecla E na paleta: `voce nao tem informacao` → `você não tem informação`. Funciona offline, com uma lista de ~15 mil palavras embutida (derivada do dicionário VERO do LibreOffice, sob MPL-2.0; aviso em `LICENCAS-TERCEIROS.txt`).
+- Critério conservador: só corrige palavras com uma única forma certa. Casos que dependem do contexto (esta/está, pode/pôde, tem/têm, para/pará, e/é, crase) e verbos comuns (início, dúvida, faça) ficam como estão. Não mexe em URLs, e-mails, caminhos, códigos nem em palavras com maiúsculas no meio (iPhone). Siglas de duas letras em maiúsculas (SA) também ficam.
+- Mantém maiúsculas e minúsculas (Sao Paulo → São Paulo, SAO PAULO → SÃO PAULO) e a formatação em HTML (Docs, Word, e-mail).
+- O modo não tem atalho direto por padrão; para criar um, use Configurações → Atalhos globais.
+- Gerador da lista em `tools/gerar_acentos.py`.
+
 ## 0.5.2 (2026-12-25)
 
 - Google Docs: o programa avisava "Convertido", mas o texto não mudava. Hipótese: o Docs reconhece o identificador interno (`docs-internal-guid-…`) que ele próprio coloca no HTML ao copiar e, ao colar, usa a cópia interna em vez do HTML convertido. O identificador agora é removido do HTML antes de colar. Se o problema continuar, a próxima alternativa é colar só texto simples no Docs.

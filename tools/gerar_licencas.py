@@ -29,5 +29,13 @@ for f, t, pcs in sorted(textos.values(), key=lambda x: (x[2][0])):
 if sem:
     saida += ["=" * 78, "Pacotes sem arquivo de licença no código publicado (licença declarada entre parênteses; "
               "veja o repositório de cada um em THIRD-PARTY.md):", "=" * 78] + sorted(set(sem)) + [""]
+saida += ["=" * 78, "Dados: lista de palavras da correção de acentuação (data/acentos-ptbr.txt)", "=" * 78,
+          "Derivada do dicionário ortográfico VERO (pt_BR) do projeto LibreOffice,",
+          "Copyright (C) 2006-2013 Raimundo Santos Moura e equipe (http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/),",
+          "distribuído sob a GNU LGPL 3.0 ou a Mozilla Public License 2.0, à escolha de quem redistribui.",
+          "A lista do TweakCase é distribuída sob a Mozilla Public License 2.0 (o texto completo está acima,",
+          "no item do pacote option-ext). Código-fonte da lista e do gerador: data/acentos-ptbr.txt e",
+          "tools/gerar_acentos.py, no repositório do TweakCase. A seleção das palavras comuns usou a lista",
+          "an-array-of-portuguese-words (licença MIT).", ""]
 open("LICENCAS-TERCEIROS.txt", "w", encoding="utf-8", newline="\r\n").write("\n".join(saida))
 print(len(pacotes), "pacotes;", len(textos), "textos únicos;", len(set(sem)), "sem arquivo:", "; ".join(sorted(set(sem))))
