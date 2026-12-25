@@ -70,3 +70,17 @@ fn texto_corrido_de_exemplo() {
     let esperado = "Considerando a necessidade de regulamentação do processo administrativo, o órgão julgador decidiu que a conclusão do relatório será publicada no diário oficial, conforme a legislação vigente. Não há duvida sobre a competência da secretaria.";
     assert_eq!(corrigir(entrada), esperado);
 }
+
+#[test]
+fn corrige_acento_no_lugar_errado_ou_incompleto() {
+    assert_eq!(corrigir("basíca"), "básica");
+    assert_eq!(corrigir("Basíca informaçao"), "Básica informação");
+    assert_eq!(corrigir("VOCÉ"), "VOCÊ");
+    assert_eq!(corrigir("nâo"), "não");
+}
+
+#[test]
+fn palavras_ja_corretas_e_ambiguas_continuam_iguais() {
+    let t = "básica está pôde têm país canção estação história você não";
+    assert_eq!(corrigir(t), t);
+}

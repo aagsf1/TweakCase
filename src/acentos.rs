@@ -3,10 +3,12 @@
 //! Recoloca acentos em palavras digitadas sem eles (voce → você, informacao → informação), usando uma lista
 //! de palavras embutida (`data/acentos-ptbr.txt`, derivada do dicionário VERO do LibreOffice).
 //!
+//! Também corrige acento no lugar errado ou incompleto (basíca → básica, informaçao → informação), desde que a
+//! forma sem acento tenha uma única correção na lista.
+//!
 //! Limites, de propósito: só troca a palavra quando a forma sem acento tem **uma** correção possível e não é,
 //! ela mesma, uma palavra comum. Ficam de fora os casos que dependem do contexto: esta/está, pode/pôde,
-//! tem/têm, para/pará, e/é, a/à (crase), pais/país. Não corrige palavras já acentuadas nem nomes próprios
-//! que não estejam na lista.
+//! tem/têm, para/pará, e/é, a/à (crase), pais/país. Nomes próprios e palavras fora da lista ficam como estão.
 use std::collections::HashMap;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
@@ -82,7 +84,8 @@ fn corrigir_palavra(p: &str) -> Option<String> {
         return None;
     }
     let baixa = p.to_lowercase();
-    let certa = TABELA.get(baixa.as_str())?;
+    // A busca ignora os acentos que a palavra já tem: assim "basíca" e "informaçao" também são corrigidas.
+    let certa = TABELA.get(chave(&baixa).as_str())?;
     if *certa == baixa {
         return None;
     }

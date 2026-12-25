@@ -2,6 +2,11 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.6.1 (2026-12-26)
+
+- Corrigir acentuação: agora também corrige palavras que já têm acento no lugar errado ou incompleto (basíca → básica, informaçao → informação, nâo → não). Antes o modo ignorava qualquer palavra já acentuada.
+- Palavras ambíguas (está, pôde, têm, país) e as já corretas continuam como estão.
+
 ## 0.6.0 (2026-12-26)
 
 - Novo modo **Corrigir acentuação** (português do Brasil), tecla E na paleta: `voce nao tem informacao` → `você não tem informação`. Funciona offline, com uma lista de ~15 mil palavras embutida (derivada do dicionário VERO do LibreOffice, sob MPL-2.0; aviso em `LICENCAS-TERCEIROS.txt`).

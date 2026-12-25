@@ -1,10 +1,10 @@
 ; Instalador do TweakCase (NSIS). Instala só para o usuário atual: não exige administrador.
-; Uso: makensis -DEXE=caminho\tweakcase.exe -DICONE=caminho\icon.ico -DVERSAO=0.6.0 -DSAIDA=caminho\Setup.exe tweakcase.nsi
+; Uso: makensis -DEXE=caminho\tweakcase.exe -DICONE=caminho\icon.ico -DVERSAO=0.6.1 -DSAIDA=caminho\Setup.exe tweakcase.nsi
 Unicode true
 SetCompressor /SOLID lzma
 
 !ifndef VERSAO
-  !define VERSAO "0.6.0"
+  !define VERSAO "0.6.1"
 !endif
 !define NOME "TweakCase"
 
