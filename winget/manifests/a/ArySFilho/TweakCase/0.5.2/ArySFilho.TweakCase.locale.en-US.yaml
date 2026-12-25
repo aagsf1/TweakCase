@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.5.1
+PackageVersion: 0.5.2
 PackageLocale: en-US
 Publisher: Ary S. Filho
 PublisherUrl: https://github.com/aagsf1
@@ -22,7 +22,7 @@ Tags:
 - lowercase
 - productivity
 - shortcut
-ReleaseNotes: New app icon, with a simplified version for small sizes in the system tray.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.1/CHANGELOG.md
+ReleaseNotes: Fixes conversion in Google Docs, where the text was not replaced. New app icon since 0.5.1.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.2/CHANGELOG.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.5.1
+PackageVersion: 0.5.2
 PackageLocale: pt-BR
 Publisher: Ary S. Filho
 PackageName: TweakCase
 ShortDescription: Altera a caixa do texto selecionado em qualquer programa, com atalho global.
 Description: O TweakCase altera a caixa do texto selecionado por atalho global ou pela paleta. Pode preservar a formatação nas conversões que mantêm o comprimento do texto. Funciona sem internet e não coleta dados.
-ReleaseNotes: Novo ícone do programa, com versão simplificada para os tamanhos pequenos da bandeja.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.1/CHANGELOG.md
+ReleaseNotes: Corrige a conversão no Google Docs, em que o texto não era substituído. Novo ícone desde a 0.5.1.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.2/CHANGELOG.md
 ManifestType: locale
 ManifestVersion: 1.28.0
