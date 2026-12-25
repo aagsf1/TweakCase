@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.5.0
+PackageVersion: 0.5.1
 PackageLocale: en-US
 Publisher: Ary S. Filho
 PublisherUrl: https://github.com/aagsf1
@@ -22,7 +22,7 @@ Tags:
 - lowercase
 - productivity
 - shortcut
-ReleaseNotes: The program is now called TweakCase (formerly AlterCase). The installer removes the old AlterCase and keeps the settings.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.0/CHANGELOG.md
+ReleaseNotes: New app icon, with a simplified version for small sizes in the system tray.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.5.1/CHANGELOG.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
