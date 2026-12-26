@@ -2,7 +2,7 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
-## 0.7.0 (2026-12-27)
+## 0.7.0 (2026-12-26)
 
 - Novo: **Verificar atualizações**. Em Configurações, seção Sobre, e no menu da bandeja. Consulta a última release no GitHub (HTTPS, `api.github.com`) e avisa se há versão mais nova, com um link para a página de download. Só roda quando o usuário clica: não há verificação automática. Nada é baixado nem instalado sozinho.
 - A consulta envia só o IP (inerente à conexão) e o User-Agent `TweakCase/versão`; nenhum texto, configuração ou identificador. O endereço da página de download é montado pelo programa a partir de um número de versão validado; a resposta da rede nunca vira endereço.
