@@ -2,6 +2,11 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.6.2 (2026-12-26)
+
+- Instalador: o aviso sobre a falta do WebView2 não aparece mais na instalação silenciosa (`/S`). Antes, sem o WebView2, o instalador ficava esperando um clique mesmo em modo silencioso, o que travaria a instalação pelo Winget. O aviso continua na instalação normal.
+- O programa em si não mudou.
+
 ## 0.6.1 (2026-12-26)
 
 - Corrigir acentuação: agora também corrige palavras que já têm acento no lugar errado ou incompleto (basíca → básica, informaçao → informação, nâo → não). Antes o modo ignorava qualquer palavra já acentuada.

@@ -1,10 +1,10 @@
 ; Instalador do TweakCase (NSIS). Instala só para o usuário atual: não exige administrador.
-; Uso: makensis -DEXE=caminho\tweakcase.exe -DICONE=caminho\icon.ico -DVERSAO=0.6.1 -DSAIDA=caminho\Setup.exe tweakcase.nsi
+; Uso: makensis -DEXE=caminho\tweakcase.exe -DICONE=caminho\icon.ico -DVERSAO=0.6.2 -DSAIDA=caminho\Setup.exe tweakcase.nsi
 Unicode true
 SetCompressor /SOLID lzma
 
 !ifndef VERSAO
-  !define VERSAO "0.6.1"
+  !define VERSAO "0.6.2"
 !endif
 !define NOME "TweakCase"
 
@@ -71,12 +71,13 @@ Section "TweakCase" SecPrincipal
   !insertmacro EncerrarTweakCase
   !insertmacro RemoverAlterCase
   ; O TweakCase usa o WebView2 (já vem no Windows 11 e na maioria dos Windows 10).
+  ; /SD IDOK: na instalação silenciosa (/S, usada pelo Winget) o aviso não aparece, para não travar à espera de clique.
   ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${If} $0 == ""
     ReadRegStr $0 HKCU "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${EndIf}
   ${If} $0 == ""
-    MessageBox MB_OK|MB_ICONINFORMATION "Não encontrei o Microsoft Edge WebView2 Runtime. Sem ele, a paleta e a janela de configurações não abrem (os atalhos diretos funcionam). Instale-o pela página de downloads do WebView2 da Microsoft."
+    MessageBox MB_OK|MB_ICONINFORMATION "Não encontrei o Microsoft Edge WebView2 Runtime. Sem ele, a paleta e a janela de configurações não abrem (os atalhos diretos funcionam). Instale-o pela página de downloads do WebView2 da Microsoft." /SD IDOK
   ${EndIf}
 
   SetOutPath "$INSTDIR"
