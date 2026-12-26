@@ -11,7 +11,7 @@
 >   deste repositório.
 > - **Autores e revisores:** *(preencher com os usuários do GitHub)*.
 > - **Aprovadores das assinaturas:** *(preencher)*.
-> - Privacidade: veja [PRIVACY.md](PRIVACY.md). O programa não usa a rede.
+> - Privacidade: veja [PRIVACY.md](PRIVACY.md). O programa só usa a rede para verificar atualizações, a pedido do usuário.
 
 ## Como ligar a assinatura no fluxo (depois da aprovação)
 O fluxo já tem as etapas de assinatura, desligadas por padrão. Elas só rodam quando existirem estas configurações em

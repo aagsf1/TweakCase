@@ -4,9 +4,11 @@ mod autostart;
 mod clip;
 mod fluxo;
 mod keys;
+mod rede;
 mod toast;
 mod ui;
 
+use tweakcase::atualizacao::{self, Resultado};
 use tweakcase::config::{self, Config};
 use tweakcase::convert::{self, MODOS};
 use atalhos::{Acao, Atalhos};
@@ -23,11 +25,11 @@ use tao::window::{Window, WindowBuilder};
 use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use ui::{Origem, Tela};
-use windows::core::w;
+use windows::core::{w, HSTRING};
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, POINT};
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Shell::ShellExecuteW;
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, MB_ICONINFORMATION, MB_OK, SW_SHOWNORMAL};
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, IDYES, MB_ICONINFORMATION, MB_OK, MB_YESNO, SW_SHOWNORMAL};
 
 enum Ev {
     Hotkey(u32),
@@ -35,6 +37,8 @@ enum Ev {
     AbrirConfig,
     Ipc(Origem, String),
     Paleta(String),
+    /// Resultado da verificação de versão; o número é o id da chamada da tela de configurações (0 = menu da bandeja).
+    Atualizacao(u64, Result<Resultado, String>),
 }
 
 impl From<(Origem, String)> for Ev {
@@ -199,6 +203,7 @@ struct App {
     item_paleta: MenuItem,
     item_atalhos: MenuItem,
     item_iniciar: CheckMenuItem,
+    verificando: Arc<AtomicBool>,
 }
 
 fn lista_modos() -> Value {
@@ -314,6 +319,54 @@ impl App {
         self.falhas_aviso(&f);
     }
 
+    /// Dispara a consulta de versão em outra thread. Devolve `false` se já havia uma em andamento.
+    fn iniciar_verificacao(&self, id: u64) -> bool {
+        if self.verificando.swap(true, Ordering::SeqCst) {
+            return false;
+        }
+        let proxy = self.proxy.clone();
+        let flag = self.verificando.clone();
+        std::thread::spawn(move || {
+            let r = rede::ultima_release().and_then(|j| atualizacao::analisar(&j));
+            flag.store(false, Ordering::SeqCst);
+            let _ = proxy.send_event(Ev::Atualizacao(id, r));
+        });
+        true
+    }
+
+    /// Mostra o resultado: na tela de configurações (id > 0) ou, se veio do menu da bandeja, em aviso/caixa.
+    fn resultado_atualizacao(&self, id: u64, r: Result<Resultado, String>) {
+        if id > 0 {
+            let resp = match &r {
+                Ok(Resultado::Atualizado { atual }) => json!({ "estado": "atualizado", "atual": atual }),
+                Ok(Resultado::Nova { versao, atual, url }) => json!({ "estado": "nova", "versao": versao, "atual": atual, "url": url }),
+                Err(e) => json!({ "estado": "erro", "msg": e }),
+            };
+            if let Some(t) = &self.config {
+                responder(t, id, &resp);
+            }
+            return;
+        }
+        match r {
+            Err(e) => self.comum.aviso.mostrar(&format!("Não foi possível verificar atualizações: {e}."), 5000),
+            Ok(Resultado::Atualizado { atual }) => {
+                self.comum.aviso.mostrar(&format!("Você já usa a versão mais recente ({atual})."), 3500)
+            }
+            Ok(Resultado::Nova { versao, atual, url }) => {
+                // A caixa de mensagem bloqueia a thread que a abre; por isso vai para uma thread própria.
+                std::thread::spawn(move || {
+                    let texto = HSTRING::from(format!(
+                        "Há uma nova versão do TweakCase: {versao} (você usa a {atual}).\n\nAbrir a página de download no navegador?"
+                    ));
+                    let ok = unsafe { MessageBoxW(None, &texto, w!("TweakCase"), MB_YESNO | MB_ICONINFORMATION) };
+                    if ok == IDYES {
+                        abrir_no_navegador(&url);
+                    }
+                });
+            }
+        }
+    }
+
     fn ipc(&mut self, origem: Origem, corpo: &str) {
         let Ok(v) = serde_json::from_str::<Value>(corpo) else { return };
         let id = v["id"].as_u64().unwrap_or(0);
@@ -393,6 +446,14 @@ impl App {
                 let resp = self.atalhos.diagnostico();
                 if let Some(t) = &self.config {
                     responder(t, id, &resp);
+                }
+            }
+            (Origem::Config, "atualizar:verificar") => {
+                if !self.iniciar_verificacao(id) {
+                    let resp = json!({ "estado": "erro", "msg": "já há uma verificação em andamento" });
+                    if let Some(t) = &self.config {
+                        responder(t, id, &resp);
+                    }
                 }
             }
             (Origem::Config, "abrir") => {
@@ -479,9 +540,10 @@ pub fn executar() {
     let item_atalhos = MenuItem::with_id("atalhos", "Atalhos: verificando…", false, None);
     let item_config = MenuItem::with_id("config", "Configurações…", true, None);
     let item_iniciar = CheckMenuItem::with_id("iniciar", "Iniciar com o sistema", true, autostart::ativo(), None);
+    let item_atualizar = MenuItem::with_id("atualizar", "Verificar atualizações…", true, None);
     let item_sair = MenuItem::with_id("sair", "Sair", true, None);
     let menu = Menu::new();
-    let _ = menu.append_items(&[&item_paleta, &item_atalhos, &item_config, &PredefinedMenuItem::separator(), &item_iniciar, &item_sair]);
+    let _ = menu.append_items(&[&item_paleta, &item_atalhos, &item_config, &item_atualizar, &PredefinedMenuItem::separator(), &item_iniciar, &item_sair]);
     let mut tb = TrayIconBuilder::new().with_tooltip("TweakCase").with_menu(Box::new(menu));
     if let Some(i) = icone() {
         tb = tb.with_icon(i);
@@ -510,6 +572,7 @@ pub fn executar() {
         item_paleta,
         item_atalhos,
         item_iniciar,
+        verificando: Arc::new(AtomicBool::new(false)),
     };
     let falhas = app.reativar_atalhos();
     app.falhas_aviso(&falhas);
@@ -529,8 +592,14 @@ pub fn executar() {
                 Ev::Paleta(trecho) => app.mostrar_paleta(alvo, trecho),
                 Ev::AbrirConfig => app.abrir_config(alvo),
                 Ev::Ipc(origem, corpo) => app.ipc(origem, &corpo),
+                Ev::Atualizacao(id, r) => app.resultado_atualizacao(id, r),
                 Ev::Menu(id) => match id.as_str() {
                     "config" => app.abrir_config(alvo),
+                    "atualizar" => {
+                        if app.iniciar_verificacao(0) {
+                            app.comum.aviso.mostrar("Verificando atualizações…", 2000);
+                        }
+                    }
                     "iniciar" => autostart::definir(app.item_iniciar.is_checked()),
                     "sair" => {
                         app.tray.take(); // remove o ícone da bandeja

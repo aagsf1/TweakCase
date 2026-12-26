@@ -1,7 +1,7 @@
 # TweakCase
 
 App de bandeja para Windows que converte a caixa do texto selecionado em **qualquer programa**, por atalho global.
-Escrito em Rust: o instalador tem cerca de 1 MB. Funciona offline e não coleta dados.
+Escrito em Rust: o instalador tem cerca de 1 MB. Não coleta dados e só usa a internet quando você pede para verificar atualizações.
 
 > Até a versão 0.4.7 o programa se chamava **AlterCase**. Quem tem o AlterCase instalado pode instalar o TweakCase por cima: o instalador remove o antigo e a configuração é aproveitada.
 
@@ -44,7 +44,7 @@ Menu da bandeja → **Configurações…** (ou duplo clique no ícone). Você po
 (clique no campo e pressione a combinação; Backspace limpa), iniciar com o sistema, ligar ou desligar o aviso perto do
 cursor, manter siglas (TRT, CNJ), corrigir pontuação junto com Título/Sentença, usar o **método alternativo** (esperas
 maiores, para programas que convertem de forma inconsistente) e editar a lista de **palavras com capitalização própria**
-(FedEx, TRT-16). As mudanças valem na hora. Combinações repetidas ou sem Ctrl/Alt/Windows são recusadas.
+(FedEx, TRT-16). Em **Sobre**, o botão **Verificar atualizações** (ou o item de mesmo nome no menu da bandeja) consulta o GitHub e avisa se há versão mais nova, com um link para a página de download. A consulta só acontece quando você clica; nada é baixado nem instalado sozinho. As mudanças valem na hora. Combinações repetidas ou sem Ctrl/Alt/Windows são recusadas.
 
 Tudo fica em `%APPDATA%\TweakCase\config.json`, que também pode ser editado à mão (o formato é o mesmo das versões 0.1 a 0.3):
 
@@ -68,7 +68,7 @@ O critério é conservador: só troca a palavra quando há uma única forma cert
 ## Como funciona e limitações
 O app envia Ctrl+C ao programa em foco (pela API `SendInput` do Windows), lê a área de transferência, converte, cola com
 Ctrl+V e restaura o que estava nela. Para isso ele usa funções do sistema que antivírus observam com atenção: envio de
-teclas, atalhos globais e acesso à área de transferência. O app **não usa a rede**, não grava nada além do `config.json`
+teclas, atalhos globais e acesso à área de transferência. O app **só usa a rede quando você clica em "Verificar atualizações"** (uma consulta HTTPS a `api.github.com`, sem enviar texto nem configuração), não grava nada além do `config.json`
 e do valor de "iniciar com o sistema" (`HKCU\...\Run`), e o executável não é assinado digitalmente. Um antivírus pode
 marcá-lo mesmo assim; nesse caso, veja o SHA-256 publicado em cada release e confira no VirusTotal antes de decidir.
 
@@ -81,7 +81,7 @@ marcá-lo mesmo assim; nesse caso, veja o SHA-256 publicado em cada release e co
 - Só existe versão para Windows.
 
 ## Privacidade e licença
-O TweakCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE). Bibliotecas de terceiros: [THIRD-PARTY.md](THIRD-PARTY.md). Segurança: [SECURITY.md](SECURITY.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
+O TweakCase não coleta dados e só usa a rede para verificar atualizações, a seu pedido. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE). Bibliotecas de terceiros: [THIRD-PARTY.md](THIRD-PARTY.md). Segurança: [SECURITY.md](SECURITY.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Desenvolvimento
 ```bash

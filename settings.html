@@ -20,6 +20,7 @@
   input.at { width:210px; padding:5px 8px; border:1px solid var(--bd); border-radius:6px; background:transparent; color:inherit; font:13px ui-monospace, monospace; cursor:pointer; }
   input.at:focus { outline:2px solid var(--ac); }
   input.at.erro { border-color:var(--err); }
+  p.erro { color:var(--err); }
   .ajuda { position:relative; display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:8px; border:1px solid var(--mut); border-radius:50%; color:var(--mut); font:bold 11px system-ui, sans-serif; cursor:help; vertical-align:middle; user-select:none; }
   .ajuda:hover, .ajuda:focus { color:var(--ac); border-color:var(--ac); outline:none; }
   .ajuda::after { content:attr(data-ajuda); display:none; position:absolute; left:-6px; bottom:calc(100% + 8px); width:270px; padding:8px 10px; border:1px solid var(--bd); border-radius:8px; background:var(--card); color:var(--fg); font:12.5px/1.4 system-ui, sans-serif; font-weight:normal; text-align:left; white-space:normal; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:20; }
@@ -85,7 +86,7 @@
   <section id="sobre">
     <h2>Sobre</h2>
     <p class="sobre-nome"><b>TweakCase</b> <span id="sobre-versao"></span></p>
-    <p class="d">Altera a caixa do texto selecionado em qualquer programa, com atalho global. Funciona sem internet e não coleta dados.</p>
+    <p class="d">Altera a caixa do texto selecionado em qualquer programa, com atalho global. Não coleta dados e só usa a internet quando você pede para verificar atualizações.</p>
     <dl class="info">
       <dt>Versão</dt><dd id="sobre-v">—</dd>
       <dt>Data da versão</dt><dd id="sobre-d">—</dd>
@@ -93,6 +94,9 @@
       <dt>Licença</dt><dd id="sobre-l">MIT, software livre e sem garantias</dd>
       <dt>Configuração</dt><dd>%APPDATA%\TweakCase\config.json</dd>
     </dl>
+    <p class="d">Verificar atualizações consulta o GitHub (api.github.com) uma vez, a seu pedido. Não envia texto nem configuração, e nada é baixado ou instalado sozinho.</p>
+    <button id="atualizar">Verificar atualizações</button>
+    <p id="atualizar-status" class="d"></p>
     <div class="links">
       <a href="#" data-url="">Página do projeto</a>
       <a href="#" data-url="/releases">Versões (releases)</a>
@@ -206,9 +210,25 @@
     mostrarDiag(r.diag);
     document.getElementById('diag-testar').onclick = async () => mostrarDiag(await api.cfg.testar());
     window.addEventListener('focus', async () => mostrarDiag(await api.cfg.diag()));
+    document.getElementById('atualizar').onclick = verificarAtualizacao;
     for (const a of document.querySelectorAll('.links a')) {
       a.addEventListener('click', (e) => { e.preventDefault(); api.abrir((so.site || '') + a.dataset.url); });
     }
+  }
+
+  async function verificarAtualizacao() {
+    const btn = document.getElementById('atualizar'), st = document.getElementById('atualizar-status');
+    btn.disabled = true; st.className = 'd'; st.textContent = 'Verificando…';
+    let r;
+    try { r = await api.atualizar(); } catch (e) { r = { estado: 'erro', msg: 'falha inesperada' }; }
+    btn.disabled = false; st.textContent = '';
+    if (r.estado === 'atualizado') { st.textContent = 'Você já usa a versão mais recente (' + r.atual + ').'; }
+    else if (r.estado === 'nova') {
+      st.append('Nova versão disponível: ' + r.versao + ' (você usa a ' + r.atual + '). ');
+      const a = document.createElement('a'); a.href = '#'; a.textContent = 'Abrir a página de download';
+      a.onclick = (e) => { e.preventDefault(); api.abrir(r.url); };
+      st.appendChild(a);
+    } else { st.className = 'd erro'; st.textContent = 'Não foi possível verificar: ' + (r.msg || 'erro desconhecido') + '.'; }
   }
 
   function rotuloModo(id) {

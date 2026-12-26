@@ -1,8 +1,8 @@
 # Política de privacidade do TweakCase
 
-Última atualização: 26 de dezembro de 2026.
+Última atualização: 27 de dezembro de 2026.
 
-**Resumo:** o TweakCase funciona inteiramente no seu computador. Ele não usa a rede, não tem conta nem cadastro, não
+**Resumo:** o TweakCase funciona inteiramente no seu computador. Ele só usa a rede quando você pede para verificar atualizações (veja "Rede"), não tem conta nem cadastro, não
 coleta nem envia dados, e não grava o texto que você converte.
 
 ## Que dados o programa trata
@@ -24,8 +24,16 @@ carregam conteúdo da internet.
 O modo "Corrigir acentuação" consulta uma lista de palavras que já vem dentro do executável. O texto não sai do seu computador e não é enviado a nenhum serviço de dicionário.
 
 ## Rede
-O código do TweakCase não faz nenhuma conexão de rede. O executável não importa funções de rede do Windows. Esse ponto
-pode ser conferido no código-fonte, que é público.
+O TweakCase não se conecta à internet por conta própria: não verifica atualizações sozinho e não tem telemetria.
+
+A única conexão acontece quando você clica em **Verificar atualizações** (Configurações, seção Sobre, ou menu da bandeja).
+Nesse momento o programa faz uma consulta HTTPS (GET) a `api.github.com`, ao endereço da última release do projeto. A
+consulta leva o endereço IP de quem pede (inerente a qualquer conexão) e um identificador do programa, `TweakCase/` e o
+número da versão, e nada mais: nenhum texto, configuração, nome de usuário ou identificador da máquina. O GitHub pode
+registrar a consulta, segundo a política de privacidade dele, que o TweakCase não controla. A resposta serve só para
+comparar números de versão; o endereço da página de download é montado pelo próprio programa, e nada é baixado nem
+instalado sozinho. O programa usa para isso o WinHTTP do Windows (`winhttp.dll`), que segue o proxy e os certificados do
+sistema. O código dessa consulta está em `src/app/rede.rs` e `src/atualizacao.rs`, no repositório público.
 
 ## Componentes de terceiros
 - **Microsoft Edge WebView2 Runtime:** é um componente do Windows, usado só para desenhar a paleta e as configurações.

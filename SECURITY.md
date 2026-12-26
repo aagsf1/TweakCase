@@ -18,6 +18,7 @@ Quem relatar de boa-fé e sem prejudicar terceiros será citado nas notas da cor
 - Vazamento de texto convertido ou da área de transferência para outro programa, arquivo ou rede por culpa do TweakCase.
 - Instalador ou executável adulterado em relação ao código-fonte.
 - Falhas na leitura de HTML da área de transferência ou da configuração que travem ou comprometam o programa.
+- Falhas na verificação de versão, por exemplo uma resposta manipulada que leve o programa a abrir um endereço fora do projeto ou a travar.
 
 ## O que não é vulnerabilidade
 - **Alertas de antivírus.** O programa envia teclas, registra atalhos globais e usa a área de transferência, o que antivírus
@@ -37,6 +38,6 @@ Quem relatar de boa-fé e sem prejudicar terceiros será citado nas notas da cor
   e não na máquina do autor.
 
 ## Princípios do projeto
-- Sem uso da rede, sem telemetria e sem registros do texto convertido.
+- Rede só para a verificação de versão, e só quando o usuário pede (uma consulta HTTPS a `api.github.com`); sem telemetria e sem registros do texto convertido.
 - Poucas dependências, com versões travadas em `Cargo.lock`.
 - Instalação por usuário, sem exigir administrador.
