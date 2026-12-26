@@ -19,11 +19,15 @@ Regras de seleção, para cada palavra acentuada comum do VERO:
      Pares equilibrados (esta/está, tem/têm, pode/pôde, para/pará) ficam de fora de propósito.
   3. Se duas formas acentuadas diferentes têm a mesma chave sem acento, fica de fora.
   4. EXTRAS: palavras funcionais muito comuns, escolhidas à mão.
+  5. EXCLUIR: palavras retiradas à mão, depois de relatos de troca indevida.
 """
 import json, re, subprocess, sys, unicodedata
 
 EXTRAS = ["até", "já", "só", "há", "lá", "aí", "então", "também", "não", "você", "vocês", "três", "além", "através",
           "após", "porém", "mês", "pé", "são", "estão", "será", "serão", "irão", "também", "ações", "informações"]
+
+# Palavras que não devem entrar, mesmo que as regras as aceitem (acrescente aqui as trocas indevidas relatadas).
+EXCLUIR = set()
 
 def sem_acento(s):
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
@@ -57,6 +61,7 @@ def main():
                 continue
         saida.add(w)
     saida.update(EXTRAS)
+    saida -= EXCLUIR
     print("# Palavras do TweakCase para a correção de acentuação (português do Brasil), uma por linha.")
     print("# Derivada do dicionário VERO (LibreOffice), Copyright (C) 2006-2013 Raimundo Santos Moura e equipe,")
     print("# licenciado sob LGPL-3.0 ou MPL-2.0; este arquivo é distribuído sob a MPL-2.0 (veja LICENCAS-TERCEIROS.txt).")

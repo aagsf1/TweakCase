@@ -1,6 +1,6 @@
 # Política de privacidade do TweakCase
 
-Última atualização: 17 de dezembro de 2026.
+Última atualização: 26 de dezembro de 2026.
 
 **Resumo:** o TweakCase funciona inteiramente no seu computador. Ele não usa a rede, não tem conta nem cadastro, não
 coleta nem envia dados, e não grava o texto que você converte.
@@ -19,6 +19,9 @@ Para converter a caixa de um texto, o programa precisa tocar em dados seus. Veja
 O programa **não cria arquivos de registro (logs)** com o texto convertido, **não tem telemetria** nem análise de uso, e
 **não compartilha nada com terceiros**. As telas da paleta e das configurações são embutidas no próprio executável; não
 carregam conteúdo da internet.
+
+## Correção de acentuação
+O modo "Corrigir acentuação" consulta uma lista de palavras que já vem dentro do executável. O texto não sai do seu computador e não é enviado a nenhum serviço de dicionário.
 
 ## Rede
 O código do TweakCase não faz nenhuma conexão de rede. O executável não importa funções de rede do Windows. Esse ponto

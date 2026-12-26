@@ -1,7 +1,7 @@
 # TweakCase
 
 App de bandeja para Windows que converte a caixa do texto selecionado em **qualquer programa**, por atalho global.
-Escrito em Rust: o executável tem cerca de 2,4 MB e o instalador menos de 1 MB.
+Escrito em Rust: o instalador tem cerca de 1 MB. Funciona offline e não coleta dados.
 
 > Até a versão 0.4.7 o programa se chamava **AlterCase**. Quem tem o AlterCase instalado pode instalar o TweakCase por cima: o instalador remove o antigo e a configuração é aproveitada.
 
@@ -16,7 +16,7 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 ## Uso
 1. Selecione texto em qualquer aplicativo.
 2. `Ctrl+Alt+Espaço` abre a paleta (tecla do modo, ou ↑↓ + Enter). O texto é substituído no lugar.
-3. Atalhos diretos: `Ctrl+Alt+U` MAIÚSCULAS, `L` minúsculas, `T` Título, `S` Sentença, `I` inverter, `W` contar palavras.
+3. Atalhos diretos (`Ctrl+Alt+` + letra): `U` MAIÚSCULAS, `L` minúsculas, `T` Título, `S` Sentença, `I` inverter, `W` contar palavras. Os demais modos, como Corrigir acentuação (`E`), ficam na paleta; para dar um atalho direto a eles, use Configurações.
 
 ## Modos
 | Tecla | Modo |
@@ -36,7 +36,7 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 ## Formatação
 Se o programa de origem copia texto formatado (Word, Gmail, navegadores), o TweakCase preserva negrito, links e demais
 marcações nos modos que mantêm o tamanho do texto (maiúsculas, minúsculas, Título, Sentença, inverter, alternar,
-remover acentos, sobrescrito/subscrito). Nos demais modos e quando a conversão mudaria o tamanho do texto
+remover acentos, corrigir acentuação, sobrescrito/subscrito). Funciona também no Google Docs. Nos demais modos e quando a conversão mudaria o tamanho do texto
 (por exemplo "ß" → "SS"), cola-se só texto.
 
 ## Configurações
@@ -50,7 +50,7 @@ Tudo fica em `%APPDATA%\TweakCase\config.json`, que também pode ser editado à 
 
 ```json
 {
-  "paleta": "CommandOrControl+Shift+Space",
+  "paleta": "CommandOrControl+Alt+Space",
   "diretos": { "upper": "CommandOrControl+Alt+K", "invert": null },
   "indicador": true,
   "metodoAlternativo": false,
@@ -59,6 +59,11 @@ Tudo fica em `%APPDATA%\TweakCase\config.json`, que também pode ser editado à 
   "pontuacaoAutomatica": false
 }
 ```
+
+## Corrigir acentuação
+O modo **E** recoloca acentos em português do Brasil, sem internet, com uma lista embutida de cerca de 15 mil palavras. Exemplos: `voce nao tem informacao` → `você não tem informação`; `Sao Paulo` → `São Paulo`; `basíca` → `básica` (acento no lugar errado também é corrigido). A caixa é mantida.
+
+O critério é conservador: só troca a palavra quando há uma única forma certa. Ficam como estão os casos que dependem do contexto (esta/está, pode/pôde, tem/têm, para/pará, e/é, pais/país, crase) e verbos comuns que são palavra sem acento (início, dúvida, faça). Também não mexe em URLs, e-mails, caminhos de arquivo, identificadores com `_`, códigos como `x2`, palavras com maiúscula no meio (iPhone) nem siglas de duas letras (SA). A lista foi gerada de forma automática e não passou por revisão palavra a palavra: pode haver omissões e trocas indevidas. Detalhes, limites e como regenerar a lista em [docs/acentuacao.md](docs/acentuacao.md).
 
 ## Como funciona e limitações
 O app envia Ctrl+C ao programa em foco (pela API `SendInput` do Windows), lê a área de transferência, converte, cola com
@@ -76,7 +81,7 @@ marcá-lo mesmo assim; nesse caso, veja o SHA-256 publicado em cada release e co
 - Só existe versão para Windows.
 
 ## Privacidade e licença
-O TweakCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE). Bibliotecas de terceiros: [THIRD-PARTY.md](THIRD-PARTY.md). Segurança: [SECURITY.md](SECURITY.md).
+O TweakCase não usa a rede e não coleta dados. Detalhes em [PRIVACY.md](PRIVACY.md). Licença: [MIT](LICENSE). Bibliotecas de terceiros: [THIRD-PARTY.md](THIRD-PARTY.md). Segurança: [SECURITY.md](SECURITY.md). Histórico de versões: [CHANGELOG.md](CHANGELOG.md).
 
 ## Desenvolvimento
 ```bash
@@ -85,5 +90,5 @@ cargo build --release          # no Windows: gera target\release\tweakcase.exe
 ```
 O instalador (`installer/tweakcase.nsi`) é gerado com o NSIS; o fluxo completo está em
 `.github/workflows/instalador-windows.yml`. As telas (`palette.html`, `settings.html`) são embutidas no executável.
-Estrutura: `src/convert.rs`, `src/html.rs` e `src/config.rs` (lógica, sem dependência do sistema) e `src/app/` (Windows).
+Estrutura: `src/convert.rs`, `src/acentos.rs`, `src/html.rs` e `src/config.rs` (lógica, sem dependência do sistema) e `src/app/` (Windows). `data/` guarda a lista de palavras da acentuação; `tools/` guarda os geradores (ícone, licenças, lista de palavras); `winget/` e `docs/` guardam os manifestos e as notas de publicação e assinatura.
 A versão anterior, em Electron, está no histórico do Git (commit `7483736`).
