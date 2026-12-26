@@ -1,6 +1,6 @@
 # Manifestos do Winget
 
-Os manifestos do **TweakCase** (identificador `ArySFilho.TweakCase`) para o repositório comunitário [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) usam o esquema 1.28.0. A versão atual está em `winget/manifests/a/ArySFilho/TweakCase/0.6.1/`. Os quatro YAMLs passaram na validação pelos esquemas JSON oficiais e o SHA-256 confere com o instalador publicado na [release v0.6.1](https://github.com/aagsf1/tweakcase/releases/tag/v0.6.1). A validação pelo cliente Winget e os testes de instalação e desinstalação no Windows estão **pendentes**. O pacote ainda não foi enviado ao catálogo.
+Os manifestos do **TweakCase** (identificador `ArySFilho.TweakCase`) para o repositório comunitário [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) usam o esquema 1.28.0. A versão atual está em `winget/manifests/a/ArySFilho/TweakCase/0.6.2/`. Os quatro YAMLs passaram na validação pelos esquemas JSON oficiais e o SHA-256 confere com o instalador publicado na [release v0.6.2](https://github.com/aagsf1/tweakcase/releases/tag/v0.6.2). A validação pelo cliente Winget e os testes de instalação e desinstalação no Windows estão **pendentes**. O pacote ainda não foi enviado ao catálogo.
 
 Antes do nome TweakCase (até a 0.4.7) o programa se chamava AlterCase. Os manifestos `winget/manifests/a/ArySFilho/AlterCase/0.4.7/` ficam só como histórico: o AlterCase não deve ser enviado ao catálogo, porque o nome foi abandonado.
 
@@ -11,7 +11,7 @@ Nos comandos abaixo, ajuste `$Versao` se a pasta mais nova for outra.
 1. A partir da raiz do repositório, baixe o instalador público e compare o SHA-256 com `InstallerSha256` no YAML e com o valor da release.
 
    ```powershell
-   $Versao = '0.6.1'
+   $Versao = '0.6.2'
    $Manifest = ".\winget\manifests\a\ArySFilho\TweakCase\$Versao"
    $Installer = Join-Path $env:TEMP "TweakCase-Setup-$Versao.exe"
    $Url = "https://github.com/aagsf1/tweakcase/releases/download/v$Versao/TweakCase-Setup-$Versao.exe"

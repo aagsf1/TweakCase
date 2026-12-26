@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.6.1
+PackageVersion: 0.6.2
 PackageLocale: en-US
 Publisher: Ary S. Filho
 PublisherUrl: https://github.com/aagsf1
@@ -22,7 +22,7 @@ Tags:
 - lowercase
 - productivity
 - shortcut
-ReleaseNotes: New "Fix accents" mode for Brazilian Portuguese (voce nao -> você não), which also fixes misplaced accents. Fixes conversion in Google Docs since 0.5.2.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.6.1/CHANGELOG.md
+ReleaseNotes: The installer no longer waits for a click in silent mode when WebView2 is missing. Since 0.6.0 there is a "Fix accents" mode for Brazilian Portuguese.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.6.2/CHANGELOG.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

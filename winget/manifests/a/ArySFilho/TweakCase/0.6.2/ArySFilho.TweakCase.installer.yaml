@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.6.1
+PackageVersion: 0.6.2
 InstallerType: nullsoft
 Scope: user
 InstallModes:
@@ -13,8 +13,8 @@ Dependencies:
   - PackageIdentifier: Microsoft.EdgeWebView2Runtime
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/aagsf1/tweakcase/releases/download/v0.6.1/TweakCase-Setup-0.6.1.exe
-  InstallerSha256: 2BE04C305C19AFEE2286598A0030DEA3BDBCD81548FA37417C5B87B7A78B49DC
+  InstallerUrl: https://github.com/aagsf1/tweakcase/releases/download/v0.6.2/TweakCase-Setup-0.6.2.exe
+  InstallerSha256: 5D11F137C1E999B68F51F44E4BDCDCF3DE79F974DA41F547F418129852DB4D17
   ProductCode: TweakCase
 ManifestType: installer
 ManifestVersion: 1.28.0
