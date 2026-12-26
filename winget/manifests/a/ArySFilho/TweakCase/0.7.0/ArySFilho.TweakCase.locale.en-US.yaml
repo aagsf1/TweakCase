@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.6.2
+PackageVersion: 0.7.0
 PackageLocale: en-US
 Publisher: Ary S. Filho
 PublisherUrl: https://github.com/aagsf1
@@ -13,7 +13,7 @@ License: MIT
 LicenseUrl: https://github.com/aagsf1/tweakcase/blob/main/LICENSE
 Copyright: Copyright (c) 2026 Ary S. Filho
 ShortDescription: Change the case of selected text in any program with a global shortcut.
-Description: TweakCase changes the case of selected text with a global keyboard shortcut or a palette. It can also restore missing accents in Brazilian Portuguese. It can preserve formatting in conversions that keep the same text length. It works offline and collects no data.
+Description: TweakCase changes the case of selected text with a global keyboard shortcut or a palette. It can also restore missing accents in Brazilian Portuguese. It can preserve formatting in conversions that keep the same text length. It collects no data and uses the internet only when you ask it to check for updates.
 Moniker: tweakcase
 Tags:
 - case
@@ -22,7 +22,7 @@ Tags:
 - lowercase
 - productivity
 - shortcut
-ReleaseNotes: The installer no longer waits for a click in silent mode when WebView2 is missing. Since 0.6.0 there is a "Fix accents" mode for Brazilian Portuguese.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.6.2/CHANGELOG.md
+ReleaseNotes: New "Check for updates" button (Settings and tray menu); it contacts GitHub only when clicked. The installer no longer waits for a click in silent mode when WebView2 is missing.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.7.0/CHANGELOG.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

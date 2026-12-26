@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+PackageIdentifier: ArySFilho.TweakCase
+PackageVersion: 0.7.0
+PackageLocale: pt-BR
+Publisher: Ary S. Filho
+PackageName: TweakCase
+ShortDescription: Altera a caixa do texto selecionado em qualquer programa, com atalho global.
+Description: O TweakCase altera a caixa do texto selecionado por atalho global ou pela paleta. Também corrige a acentuação em português do Brasil. Pode preservar a formatação nas conversões que mantêm o comprimento do texto. Não coleta dados e só usa a internet quando você pede para verificar atualizações.
+ReleaseNotes: Novo botão Verificar atualizações (Configurações e menu da bandeja), que só consulta o GitHub quando clicado. O instalador não espera mais um clique na instalação silenciosa quando falta o WebView2.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.7.0/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0
