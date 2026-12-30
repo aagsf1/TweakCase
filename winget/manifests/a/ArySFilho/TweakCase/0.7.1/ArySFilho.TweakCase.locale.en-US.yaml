@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: ArySFilho.TweakCase
-PackageVersion: 0.7.0
+PackageVersion: 0.7.1
 PackageLocale: en-US
 Publisher: Ary S. Filho
 PublisherUrl: https://github.com/aagsf1
@@ -22,7 +22,7 @@ Tags:
 - lowercase
 - productivity
 - shortcut
-ReleaseNotes: New "Check for updates" button (Settings and tray menu); it contacts GitHub only when clicked. The installer no longer waits for a click in silent mode when WebView2 is missing.
-ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.7.0/CHANGELOG.md
+ReleaseNotes: The "new version" box opened from the tray menu now appears in front of other windows, and the About screen shows the correct release date. Since 0.7.0 there is a "Check for updates" button that contacts GitHub only when clicked.
+ReleaseNotesUrl: https://github.com/aagsf1/tweakcase/blob/v0.7.1/CHANGELOG.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
