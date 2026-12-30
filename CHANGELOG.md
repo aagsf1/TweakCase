@@ -2,6 +2,11 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.7.1 (2026-12-30)
+
+- A caixa "Há uma nova versão" aberta pelo menu da bandeja agora aparece em primeiro plano, e não pode mais ficar escondida atrás de outras janelas.
+- A data da versão mostrada em Configurações, Sobre, passa a ser a correta (a 0.7.0 mostrava 27/12/2026 em vez de 26/12/2026).
+
 ## 0.7.0 (2026-12-26)
 
 - Novo: **Verificar atualizações**. Em Configurações, seção Sobre, e no menu da bandeja. Consulta a última release no GitHub (HTTPS, `api.github.com`) e avisa se há versão mais nova, com um link para a página de download. Só roda quando o usuário clica: não há verificação automática. Nada é baixado nem instalado sozinho.

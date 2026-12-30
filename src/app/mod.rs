@@ -29,7 +29,7 @@ use windows::core::{w, HSTRING};
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, POINT};
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Shell::ShellExecuteW;
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, IDYES, MB_ICONINFORMATION, MB_OK, MB_YESNO, SW_SHOWNORMAL};
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, MessageBoxW, IDYES, MB_ICONINFORMATION, MB_OK, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, SW_SHOWNORMAL};
 
 enum Ev {
     Hotkey(u32),
@@ -358,7 +358,7 @@ impl App {
                     let texto = HSTRING::from(format!(
                         "Há uma nova versão do TweakCase: {versao} (você usa a {atual}).\n\nAbrir a página de download no navegador?"
                     ));
-                    let ok = unsafe { MessageBoxW(None, &texto, w!("TweakCase"), MB_YESNO | MB_ICONINFORMATION) };
+                    let ok = unsafe { MessageBoxW(None, &texto, w!("TweakCase"), MB_YESNO | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST) };
                     if ok == IDYES {
                         abrir_no_navegador(&url);
                     }
