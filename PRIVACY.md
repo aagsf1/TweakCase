@@ -1,6 +1,6 @@
 # Política de privacidade do TweakCase
 
-Última atualização: 26 de dezembro de 2026.
+Última atualização: 30 de dezembro de 2026.
 
 **Resumo:** o TweakCase funciona inteiramente no seu computador. Ele só usa a rede quando você pede para verificar atualizações (veja "Rede"), não tem conta nem cadastro, não
 coleta nem envia dados, e não grava o texto que você converte.

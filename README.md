@@ -44,7 +44,7 @@ Menu da bandeja → **Configurações…** (ou duplo clique no ícone). Você po
 (clique no campo e pressione a combinação; Backspace limpa), iniciar com o sistema, ligar ou desligar o aviso perto do
 cursor, manter siglas (TRT, CNJ), corrigir pontuação junto com Título/Sentença, usar o **método alternativo** (esperas
 maiores, para programas que convertem de forma inconsistente) e editar a lista de **palavras com capitalização própria**
-(FedEx, TRT-16). Em **Sobre**, o botão **Verificar atualizações** (ou o item de mesmo nome no menu da bandeja) consulta o GitHub e avisa se há versão mais nova, com um link para a página de download. A consulta só acontece quando você clica; nada é baixado nem instalado sozinho. As mudanças valem na hora. Combinações repetidas ou sem Ctrl/Alt/Windows são recusadas.
+(FedEx, TRT-16). Em **Sobre**, o botão **Verificar atualizações** (ou o item de mesmo nome no menu da bandeja) consulta o GitHub e avisa se há versão mais nova, com um link para a página de download (pelo menu da bandeja, uma caixa pergunta se deve abrir a página). A consulta só acontece quando você clica; nada é baixado nem instalado sozinho. As mudanças valem na hora. Combinações repetidas ou sem Ctrl/Alt/Windows são recusadas.
 
 Tudo fica em `%APPDATA%\TweakCase\config.json`, que também pode ser editado à mão (o formato é o mesmo das versões 0.1 a 0.3):
 
@@ -90,5 +90,5 @@ cargo build --release          # no Windows: gera target\release\tweakcase.exe
 ```
 O instalador (`installer/tweakcase.nsi`) é gerado com o NSIS; o fluxo completo está em
 `.github/workflows/instalador-windows.yml`. As telas (`palette.html`, `settings.html`) são embutidas no executável.
-Estrutura: `src/convert.rs`, `src/acentos.rs`, `src/html.rs` e `src/config.rs` (lógica, sem dependência do sistema) e `src/app/` (Windows). `data/` guarda a lista de palavras da acentuação; `tools/` guarda os geradores (ícone, licenças, lista de palavras); `winget/` e `docs/` guardam os manifestos e as notas de publicação e assinatura.
+Estrutura: `src/convert.rs`, `src/acentos.rs`, `src/atualizacao.rs`, `src/html.rs` e `src/config.rs` (lógica, sem dependência do sistema) e `src/app/` (Windows; a única consulta de rede, a verificação de versão, está em `src/app/rede.rs`). `data/` guarda a lista de palavras da acentuação; `tools/` guarda os geradores (ícone, licenças, lista de palavras); `winget/` e `docs/` guardam os manifestos e as notas de publicação e assinatura.
 A versão anterior, em Electron, está no histórico do Git (commit `7483736`).
