@@ -7,9 +7,9 @@ use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     BeginPaint, CreateFontW, CreateRoundRectRgn, CreateSolidBrush, DeleteObject, DrawTextW, EndPaint, FillRect,
-    GetDC, GetTextExtentPoint32W, InvalidateRect, ReleaseDC, SelectObject, SetBkMode, SetTextColor, SetWindowRgn,
+    GetDC, GetMonitorInfoW, GetTextExtentPoint32W, InvalidateRect, MonitorFromPoint, ReleaseDC, SelectObject, SetBkMode, SetTextColor, SetWindowRgn,
     CLEARTYPE_QUALITY, DEFAULT_CHARSET, DT_CENTER, DT_SINGLELINE, DT_VCENTER, FW_NORMAL, HFONT, PAINTSTRUCT,
-    TRANSPARENT,
+    MONITORINFO, MONITOR_DEFAULTTONEAREST, TRANSPARENT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -89,6 +89,26 @@ unsafe fn medir(hwnd: HWND, texto: &str) -> (i32, i32) {
     (tam.cx + 36, tam.cy + 20)
 }
 
+/// Posição do aviso: abaixo e à direita do cursor, mas sempre dentro da área útil do monitor
+/// (perto da bandeja, na borda direita/inferior, vai para a esquerda/acima do cursor).
+unsafe fn posicionar(p: windows::Win32::Foundation::POINT, w: i32, h: i32) -> (i32, i32) {
+    let mut x = p.x + 16;
+    let mut y = p.y + 20;
+    let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+    if GetMonitorInfoW(MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST), &mut mi).as_bool() {
+        let a = mi.rcWork;
+        if x + w > a.right {
+            x = p.x - 16 - w;
+        }
+        if y + h > a.bottom {
+            y = p.y - 20 - h;
+        }
+        x = x.min(a.right - w).max(a.left);
+        y = y.min(a.bottom - h).max(a.top);
+    }
+    (x, y)
+}
+
 unsafe fn laco(rx: Receiver<(String, u64)>) {
     let Ok(hinst) = GetModuleHandleW(None) else { return };
     let classe = w!("TweakCaseAviso");
@@ -116,7 +136,8 @@ unsafe fn laco(rx: Receiver<(String, u64)>) {
             let (w, h) = medir(hwnd, &texto);
             let mut p = windows::Win32::Foundation::POINT::default();
             let _ = GetCursorPos(&mut p);
-            let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), p.x + 16, p.y + 20, w, h, SWP_NOACTIVATE);
+            let (x, y) = posicionar(p, w, h);
+            let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), x, y, w, h, SWP_NOACTIVATE);
             let rgn = CreateRoundRectRgn(0, 0, w + 1, h + 1, 14, 14);
             SetWindowRgn(hwnd, Some(rgn), true);
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);

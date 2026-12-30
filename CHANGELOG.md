@@ -2,6 +2,10 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.7.2 (2026-12-30)
+
+- Corrigido: o aviso perto do cursor (por exemplo "Você já usa a versão mais recente") ficava parcialmente fora do monitor quando o cursor estava na borda direita ou inferior da tela, como no menu da bandeja. Agora ele fica sempre dentro da área útil do monitor onde está o cursor, abrindo para a esquerda ou para cima quando falta espaço.
+
 ## 0.7.1 (2026-12-30)
 
 - A caixa "Há uma nova versão" aberta pelo menu da bandeja agora aparece em primeiro plano, e não pode mais ficar escondida atrás de outras janelas.
