@@ -28,9 +28,15 @@ impl Default for Config {
             ("sentence", "CommandOrControl+Alt+S"),
             ("invert", "CommandOrControl+Alt+I"),
             ("count", "CommandOrControl+Alt+W"),
+            ("snake", "CommandOrControl+Alt+C"),
+            ("kebab", "CommandOrControl+Alt+K"),
+            ("noaccent", "CommandOrControl+Alt+A"),
+            ("spaces", "CommandOrControl+Alt+Space"),
+            ("punct", "CommandOrControl+Shift+C"),
+            ("accents", "CommandOrControl+Shift+A"),
         ];
         Config {
-            paleta: "CommandOrControl+Alt+Space".into(),
+            paleta: "CommandOrControl+Shift+P".into(),
             diretos: d.iter().map(|(k, v)| (k.to_string(), Some(v.to_string()))).collect(),
             indicador: true,
             metodo_alternativo: false,

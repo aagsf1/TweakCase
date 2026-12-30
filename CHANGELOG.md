@@ -2,6 +2,12 @@
 
 A versão do programa é a do `Cargo.toml` (X.Y.Z). Cada versão nova tem uma release com a tag `vX.Y.Z`; se a versão não mudar, o fluxo não publica outra release.
 
+## 0.7.3 (2026-12-30)
+
+- Novos atalhos padrão. Paleta: `Ctrl+Shift+P`. Diretos: `Ctrl+Alt+` `U`, `L`, `T`, `S`, `I`, `W` (como antes) e agora também `C` (snake_case), `K` (kebab-case), `A` (remover acentos) e `Espaço` (remover espaços extras); `Ctrl+Shift+C` (Corrigir pontuação) e `Ctrl+Shift+A` (Corrigir acentuação).
+- Vale só para instalações novas, para o botão de restaurar padrões e para modos que a configuração salva ainda não menciona. Quem já tem atalhos salvos continua com os dele.
+- Atenção: `Ctrl+Shift+P` e `Ctrl+Shift+C` são atalhos de navegadores (janela privada, inspecionar elemento) e do VS Code; como são globais, o TweakCase os toma desses programas. Troque em Configurações se isso atrapalhar.
+
 ## 0.7.2 (2026-12-30)
 
 - Corrigido: o aviso perto do cursor (por exemplo "Você já usa a versão mais recente") ficava parcialmente fora do monitor quando o cursor estava na borda direita ou inferior da tela, como no menu da bandeja. Agora ele fica sempre dentro da área útil do monitor onde está o cursor, abrindo para a esquerda ou para cima quando falta espaço.

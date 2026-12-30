@@ -15,8 +15,8 @@ pela paleta e pela janela de configurações; os atalhos diretos funcionam sem e
 
 ## Uso
 1. Selecione texto em qualquer aplicativo.
-2. `Ctrl+Alt+Espaço` abre a paleta (tecla do modo, ou ↑↓ + Enter). O texto é substituído no lugar.
-3. Atalhos diretos (`Ctrl+Alt+` + letra): `U` MAIÚSCULAS, `L` minúsculas, `T` Título, `S` Sentença, `I` inverter, `W` contar palavras. Os demais modos, como Corrigir acentuação (`E`), ficam na paleta; para dar um atalho direto a eles, use Configurações.
+2. `Ctrl+Shift+P` abre a paleta (tecla do modo, ou ↑↓ + Enter). O texto é substituído no lugar.
+3. Atalhos diretos, com `Ctrl+Alt+` + letra: `U` MAIÚSCULAS, `L` minúsculas, `T` Título, `S` Sentença, `I` inverter, `W` contar palavras, `C` snake_case, `K` kebab-case, `A` remover acentos e `Espaço` remover espaços extras. Com `Ctrl+Shift+`: `C` Corrigir pontuação e `A` Corrigir acentuação. Os demais modos ficam na paleta; para dar um atalho direto a eles, use Configurações.
 
 ## Modos
 | Tecla | Modo |
@@ -50,7 +50,7 @@ Tudo fica em `%APPDATA%\TweakCase\config.json`, que também pode ser editado à 
 
 ```json
 {
-  "paleta": "CommandOrControl+Alt+Space",
+  "paleta": "CommandOrControl+Shift+P",
   "diretos": { "upper": "CommandOrControl+Alt+K", "invert": null },
   "indicador": true,
   "metodoAlternativo": false,
